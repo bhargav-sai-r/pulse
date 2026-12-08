@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<meta name="description" content="A scrollable feed of the latest stories from 60 free sources across AI, product, tech, geopolitics and sports.">
+<meta name="description" content="Pulse: articles, videos and Shorts on AI, product, tech, geopolitics, sports, metals and mining, business cases, Indian politics and finance.">
 <title>Pulse</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23feda75'/%3E%3Cstop offset='.35' stop-color='%23fa7e1e'/%3E%3Cstop offset='.6' stop-color='%23d62976'/%3E%3Cstop offset='.8' stop-color='%23962fbf'/%3E%3Cstop offset='1' stop-color='%234f5bd5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M10 34h10l6-14 9 26 6-16 3 4h10' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -83,7 +83,16 @@ svg{display:block}
 .story.skel .ring{background:var(--skel)} .story.skel small{width:48px;height:10px;background:var(--skel);border-radius:4px}
 
 /* ---------- topic chips ---------- */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none;position:sticky;top:calc(var(--top-h) + var(--safe-t));z-index:20;background:var(--bg)}
+.filters{position:sticky;top:calc(var(--top-h) + var(--safe-t));z-index:20;background:var(--bg);border-bottom:1px solid var(--line2)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 8px;scrollbar-width:none}
+.fmts{display:flex;gap:6px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
+.fmts::-webkit-scrollbar{display:none}
+.fmt{flex:1 0 auto;height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:600;color:var(--text2)}
+.fmt .ico{width:15px;height:15px}
+.fmt.on{border-color:transparent;background:var(--grad);color:#fff}
+.hello{padding:14px 16px 4px}
+.hello b{display:block;font-size:21px;line-height:27px;font-weight:800;letter-spacing:-.3px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.hello small{color:var(--text2);font-size:12.5px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;height:32px;padding:0 14px;border-radius:8px;background:var(--chip);font-weight:600;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .chip.on{background:var(--chip-on);color:var(--chip-on-t)}
@@ -144,6 +153,50 @@ html[data-theme="dark"] .textcard.v2{background:#1c1712!important;color:#f5ede4}
 .ttitle{position:absolute;left:9px;right:9px;bottom:26px;font-size:13px;line-height:16px;font-weight:700;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .tsrc{position:absolute;left:9px;right:9px;bottom:8px;font-size:10px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topcard:active{transform:scale(.97)}
+
+/* videos */
+.media.vid{aspect-ratio:16/9;background:#000}
+.media.vid img{opacity:1}
+.media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.playbtn{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;color:#fff;transition:transform .15s,background .15s}
+.playbtn .ico{width:28px;height:28px;fill:#fff;stroke:none;margin-left:3px}
+.media.vid:hover .playbtn{transform:scale(1.08);background:#ff0033}
+.ytbadge{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.65);padding:3px 8px 3px 6px;border-radius:4px}
+.ytbadge .ico{width:11px;height:11px;fill:#ff0033;stroke:none}
+.tbadge .ico{width:10px;height:10px;fill:#fff;stroke:none;display:inline-block;margin-right:3px;vertical-align:-1px}
+/* Shorts */
+.reelwrap{border-bottom:1px solid var(--line2);margin-bottom:4px;padding-top:8px}
+.toprow.reels{border-bottom:0}
+.topcard.reel{width:128px;height:228px}
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}
+@media (min-width:560px){.sgrid{grid-template-columns:repeat(3,1fr)}}
+.scard{position:relative;aspect-ratio:9/16;overflow:hidden;background:var(--skel);color:#fff;text-align:left}
+.scard img,.topcard.reel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scard:active,.topcard.reel:active{transform:scale(.98)}
+.shv{position:fixed;inset:0;z-index:110;background:#000;display:none;color:#fff}
+.shv.on{display:block}
+.shbox{position:relative;height:100%;max-width:520px;margin:0 auto}
+.shframe{position:absolute;left:0;right:0;top:calc(52px + var(--safe-t));bottom:calc(150px + var(--safe-b));display:flex;justify-content:center}
+.shframe iframe{height:100%;aspect-ratio:9/16;max-width:100%;border:0;border-radius:12px;background:#111}
+.shtop{position:absolute;top:var(--safe-t);left:0;right:0;height:52px;display:flex;align-items:center;gap:8px;padding:0 8px}
+.shtop button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
+.shtop b{font-size:17px} .shtop small{margin-left:auto;margin-right:8px;opacity:.7}
+.shrail{position:absolute;right:6px;bottom:calc(290px + var(--safe-b));display:flex;flex-direction:column;gap:14px;z-index:2}
+.shrail>*{display:flex;flex-direction:column;align-items:center;gap:2px;width:52px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.shrail .ico{width:28px;height:28px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+.shrail small{font-size:11px;font-weight:600}
+.shrail .liked .ico-heart{fill:var(--red);stroke:var(--red)} .shrail .saved .ico-save{fill:#fff}
+.shcap{position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(12px + var(--safe-b));height:calc(150px + var(--safe-b));display:flex;flex-direction:column}
+.shwho{display:flex;align-items:center;gap:8px}
+.shwho .av{width:30px;height:30px;font-size:11px;flex:0 0 auto}
+.shwho small{opacity:.7}
+.shcap p{margin:6px 0 8px;font-size:14px;line-height:19px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.shnav{display:flex;gap:10px;margin-top:auto}
+.shnav button{flex:1;height:40px;border-radius:20px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.shnav button:last-child{background:var(--grad)}
+.shnav button[disabled]{opacity:.35}
+.shnav .ico{width:18px;height:18px}
+@media (min-width:768px){ .shrail{right:-70px;bottom:calc(50% - 120px)} .shframe{bottom:calc(150px + var(--safe-b))} }
 
 /* caught-up divider before older posts */
 .caughtup{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:28px 16px 8px;border-top:1px solid var(--line2)}
@@ -279,7 +332,7 @@ html[data-theme="dark"] .textcard.v2{background:#1c1712!important;color:#f5ede4}
 /* ---------- tablet: icon rail ---------- */
 @media (min-width:768px){
   .topbar,.bottomnav{display:none}
-  .chips{top:0}
+  .filters{top:0}
   .progress{position:fixed;top:0;left:0;right:0}
   .searchbar{top:0}
   .side{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;width:73px;flex:0 0 auto;border-right:1px solid var(--line);padding:24px 12px 20px;gap:4px;align-items:center;order:0}
@@ -332,7 +385,16 @@ html[data-theme="dark"] .textcard.v2{background:#1c1712!important;color:#f5ede4}
  {"id":"hfpapers","name":"HF Daily Papers","topic":"ai","site":"huggingface.co","url":"https://huggingface.co/api/daily_papers","type":"hf"},
  {"id":"tldrai","name":"TLDR AI","topic":"ai","site":"tldr.tech","url":"https://tldr.tech/api/rss/ai"},
  {"id":"hnai","name":"Hacker News · AI","topic":"ai","site":"news.ycombinator.com","url":"https://hnrss.org/newest?q=AI&points=100"},
-
+ {"id":"yt_twominutepapers","name":"Two Minute Papers","topic":"ai","kind":"yt","site":"youtube.com/@TwoMinutePapers","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCbfYPyITQ-7l4upoX8nvctg","av":"https://yt3.googleusercontent.com/ytc/AIdro_ljAkSpv16cJNUsE_rI1X-Kz9s78w1WNojUga-aZ1uVzEQ=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_aiexplainedoffic","name":"AI Explained","topic":"ai","kind":"yt","site":"youtube.com/@aiexplained-official","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCNJ1Ymd5yFuUPtn21xtRbbw","av":"https://yt3.googleusercontent.com/GFuvgO3IZvs5XkYOxyLoWQto2lyY6-7Ob-7sfZRyoann4eBgvBMxuGgSVU1cvBgRCgAn41St7g=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_matthew_berman","name":"Matthew Berman","topic":"ai","kind":"yt","site":"youtube.com/@matthew_berman","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCawZsQWqfGSbCI5yjkdVkTA","av":"https://yt3.googleusercontent.com/1X83USLZjNCWy21jOEP9rhsLujx6airwI-ANVsBhWMoErFuUkbx6-tDBjM-OAaIwxDv8MoUlHUk=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_aidailybrief","name":"The AI Daily Brief","topic":"ai","kind":"yt","site":"youtube.com/@AIDailyBrief","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCKelCK4ZaO6HeEI1KQjqzWA","av":"https://yt3.googleusercontent.com/Lmzbtex5T5--hgnqhJcfylQrGrN0QcszvgP4hhF1HwSQf1vlngIv_QTfVsmx6rP5Zqecf2R5q7A=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_dwarkeshpatel","name":"Dwarkesh Patel","topic":"ai","kind":"yt","site":"youtube.com/@DwarkeshPatel","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCXl4i9dYBrFOabk0xGmbkRA","av":"https://yt3.googleusercontent.com/lG-z7sTfhFIW2Ne1oXMHvXMXyZSaA02_I17gUel0GAEj7OypsSHQ7PE91Vp4bTbpm3PTIAWJdko=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_machinelearnings","name":"Machine Learning Street Talk","topic":"ai","kind":"yt","site":"youtube.com/@MachineLearningStreetTalk","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCMLtBahI5DMrt0NPvDSoIRQ","av":"https://yt3.googleusercontent.com/15Akj76BG8IsM5ctgqVwKXArl6IfIVFAbuGa1kOomoioRgJgXHHaLmMAW7iHTMRUoEfyjTtq8lg=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_googledeepmind","name":"Google DeepMind","topic":"ai","kind":"yt","site":"youtube.com/@googledeepmind","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCP7jMXSY2xbc3KCAE0MHQ-A","av":"https://yt3.googleusercontent.com/xofhdRNoyqgAB_YpJgAQeasGtE6gTEXpR2v1vyMmtqlRCmoEUIsTGJcavUORLhhKQk3b9UeUFw=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_openai","name":"OpenAI","topic":"ai","kind":"yt","site":"youtube.com/@OpenAI","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCXZCJLdBC09xxGZ6gcdrc6A","av":"https://yt3.googleusercontent.com/MopgmVAFV9BqlzOJ-UINtmutvEPcNe5IbKMmP_4vZZo3vnJXcZGtybUBsXaEVxkmxKyGqX9R=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_anthropicai","name":"Anthropic","topic":"ai","kind":"yt","site":"youtube.com/@anthropic-ai","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCrDwWp7EBBv4NwvScIpBDOA","av":"https://yt3.googleusercontent.com/ux-GXUpB4PkI-qXVOpj9gGEiCkytT0Q78ka4srlxOm_Y3m1gEh5qy8Vu6vTjGSDztMT0NybtC7I=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_latentspacepod","name":"Latent Space Pod","topic":"ai","kind":"yt","site":"youtube.com/@LatentSpacePod","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCxBcwypKK-W3GHd_RZ9FZrQ","av":"https://yt3.googleusercontent.com/pSTHcffCXEverYEPdjM0iIRPH-IUT4d2biIMZ_Z7bhyf6sME-laFer9vEfpFbM5tqFYJV-UsLQ=s88-c-k-c0x00ffffff-no-rj"},
  {"id":"svpg","name":"SVPG","topic":"pm","site":"svpg.com","url":"https://www.svpg.com/feed/"},
  {"id":"producttalk","name":"Product Talk","topic":"pm","site":"producttalk.org","url":"https://www.producttalk.org/feed/"},
  {"id":"deptofproduct","name":"Department of Product","topic":"pm","site":"departmentofproduct.substack.com","url":"https://departmentofproduct.substack.com/feed"},
@@ -343,7 +405,16 @@ html[data-theme="dark"] .textcard.v2{background:#1c1712!important;color:#f5ede4}
  {"id":"verna","name":"Elena Verna","topic":"pm","site":"elenaverna.com","url":"https://www.elenaverna.com/feed"},
  {"id":"chen","name":"Andrew Chen","topic":"pm","site":"andrewchen.substack.com","url":"https://andrewchen.substack.com/feed"},
  {"id":"pichler","name":"Roman Pichler","topic":"pm","site":"romanpichler.com","url":"https://www.romanpichler.com/feed/"},
-
+ {"id":"yt_lennyspodcast","name":"Lenny's Podcast","topic":"pm","kind":"yt","site":"youtube.com/@LennysPodcast","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC6t1O76G0jYXOAoYCm153dA","av":"https://yt3.googleusercontent.com/Wk7-4UW17JqDXgVWDiE7s1gJxDkt_UwNa2oNw8OYRwc9deiCv2V2fFAdNgByDi0K9AAF0YMj=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_peteryangyt","name":"Peter Yang","topic":"pm","kind":"yt","site":"youtube.com/@PeterYangYT","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCnpBg7yqNauHtlNSpOl5-cg","av":"https://yt3.googleusercontent.com/ytc/AIdro_k0xbR9-CBYMh3YOZJnMQr00qwnbA_aAChW3z0I8lNcGRE=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_a16z","name":"a16z","topic":"pm","kind":"yt","site":"youtube.com/@a16z","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC9cn0TuPq4dnbTY-CBsm8XA","av":"https://yt3.googleusercontent.com/hkiO7UAtALrbqOcewo4CIrbd0j8XDeWttKkdtihfX1emeV4iUMwjIe1KKn4zd6wT2OOwANDnIA=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_sequoiacapital","name":"Sequoia Capital","topic":"pm","kind":"yt","site":"youtube.com/@sequoiacapital","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCWrF0oN6unbXrWsTN7RctTw","av":"https://yt3.googleusercontent.com/uCN-D7KzMQY-Ti-xTsNAwilXVFFMYjEBRju_mXrR22HUYxJZjVZgP_SnamO9KbPo2XN-nE3O-A=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_figma","name":"Figma","topic":"pm","kind":"yt","site":"youtube.com/@Figma","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCQsVmhSa4X-G3lHlUtejzLA","av":"https://yt3.googleusercontent.com/hpQ7ZiwllkzteQwrc_TSbuOeP7D9S0n6lVrHTuhCmfJI9wAhvqsIdWrXPj6jJnxkVkZMIy1A=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_aakashgupta","name":"Aakash Gupta","topic":"pm","kind":"yt","site":"youtube.com/@aakashgupta","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCAYum5hCyfkSH5T3vSD_kwQ","av":"https://yt3.googleusercontent.com/ytc/AIdro_kWjbRKzOhX9prGuQCFMFvttIQmuoOGJkczm4HPOWk5OWw=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_departmentofprod","name":"Department of Product","topic":"pm","kind":"yt","site":"youtube.com/@DepartmentofProduct","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCqGW5G0XWic_KSEH9IcVHAQ","av":"https://yt3.googleusercontent.com/B4gIF28EPlKjMbJ2ByNawvLuQi5kMR_8xtsgStiuS9s75YJqq115alnwk1tDr0BkmEZTwFGb=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_productschoolsan","name":"Product School","topic":"pm","kind":"yt","site":"youtube.com/@ProductSchoolSanFrancisco","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC6hlQ0x6kPbAGjYkoz53cvA","av":"https://yt3.googleusercontent.com/Em9RI6yPmqSVCpNwjfTUfT6lFQTYPbDII158BC3Z_JlzJ73kMeZdo3Ic3jQD_hbhAI9Mlnj1=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_mindtheproducttv","name":"Mind the Product","topic":"pm","kind":"yt","site":"youtube.com/@MindtheProductTV","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCiT1BmYvOBsEvU9iw0076Sw","av":"https://yt3.googleusercontent.com/Rk-qukymDsRcv60sOks2kCbuQ_2uTtra9Ma65OaNPb8kE50692GAMHSuKQZBXfTTz8UOgfu4=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_aced_io","name":"Aced (Exponent)","topic":"pm","kind":"yt","site":"youtube.com/@aced_io","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCjm_qVkCPjOVDz9BWjNqO9A","av":"https://yt3.googleusercontent.com/3hsNjyCcsM-WOg54czXlLOUs7HLtjtFzlK3fE4YLbq5HoE5_64Rm8vHTMH4wr4cWy1h6qMYhlA=s88-c-k-c0x00ffffff-no-rj"},
  {"id":"verge","name":"The Verge","topic":"tech","site":"theverge.com","url":"https://www.theverge.com/rss/index.xml"},
  {"id":"ars","name":"Ars Technica","topic":"tech","site":"arstechnica.com","url":"https://feeds.arstechnica.com/arstechnica/index"},
  {"id":"wired","name":"WIRED","topic":"tech","site":"wired.com","url":"https://www.wired.com/feed/rss"},
@@ -354,7 +425,16 @@ html[data-theme="dark"] .textcard.v2{background:#1c1712!important;color:#f5ede4}
  {"id":"restofworld","name":"Rest of World","topic":"tech","site":"restofworld.org","url":"https://restofworld.org/feed/latest"},
  {"id":"9to5mac","name":"9to5Mac","topic":"tech","site":"9to5mac.com","url":"https://9to5mac.com/feed/"},
  {"id":"tomshw","name":"Tom's Hardware","topic":"tech","site":"tomshardware.com","url":"https://www.tomshardware.com/feeds/all"},
-
+ {"id":"yt_mkbhd","name":"Marques Brownlee","topic":"tech","kind":"yt","site":"youtube.com/@mkbhd","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCBJycsmduvYEL83R_U4JriQ","av":"https://yt3.googleusercontent.com/qu4TmIaYUlS41-dJ9gZ7DUR3nilvmB5_11i6OKSdvNnBNiyOusZP1bMN6ICnuxtjFBb6ioKgRQ=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_mrwhosetheboss","name":"Mrwhosetheboss","topic":"tech","kind":"yt","site":"youtube.com/@Mrwhosetheboss","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCMiJRAwDNSNzuYeN2uWa0pA","av":"https://yt3.googleusercontent.com/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_fireship","name":"Fireship","topic":"tech","kind":"yt","site":"youtube.com/@Fireship","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCsBjURrPoezykLs9EqgamOA","av":"https://yt3.googleusercontent.com/3fPNbkf_xPyCleq77ZhcxyeorY97NtMHVNUbaAON_RBDH9ydL4hJkjxC8x_4mpuopkB8oI7Ct6Y=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_cleoabram","name":"Cleo Abram","topic":"tech","kind":"yt","site":"youtube.com/@CleoAbram","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC415bOPUcGSamy543abLmRA","av":"https://yt3.googleusercontent.com/RdjombbmvvGQGTokXHgVRF7qijHDLcnXs7h4S6N0oOua-veEap9RO7htFE30v7xnWDM1GUlCmI4=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_coldfusion","name":"ColdFusion","topic":"tech","kind":"yt","site":"youtube.com/@ColdFusion","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC4QZ_LsYcvcq7qOsOhpAX4A","av":"https://yt3.googleusercontent.com/ytc/AIdro_kJwvwnCgY68LsHj4YSaut8tOgK_RzFsiwaOhN13FWrwb8=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_linustechtips","name":"Linus Tech Tips","topic":"tech","kind":"yt","site":"youtube.com/@LinusTechTips","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCXuqSBlHAE6Xw-yeJA0Tunw","av":"https://yt3.googleusercontent.com/gnvYLhXy8FAlPXZ2RTrkrgj-5kyt0vdE2FUGVOiKGdEZIa-wN5A-7nwZBlWJLzUMmoh1NWAU=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_theverge","name":"The Verge","topic":"tech","kind":"yt","site":"youtube.com/@TheVerge","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCddiUEpeqJcYeBxX1IVBKvQ","av":"https://yt3.googleusercontent.com/ZIj_dq7beCkAkhufNqCid_SjWW4mkv4tqIDtv7_AAKzWdhBWI-rpsRXYXB9X3mB0s0zNzNtYdQ=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_trakintech","name":"Trakin Tech","topic":"tech","kind":"yt","site":"youtube.com/@TrakinTech","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCEPL07qzVsOcHd3sMUws65g","av":"https://yt3.googleusercontent.com/CoxkM-bkUecdch2e4R7gaa5gyMAqrhKrYqyjTL0_kkJ1lUb44-cNA5tAOYKX1jAk1OVEU1qO6g=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_technicalguruji","name":"Technical Guruji","topic":"tech","kind":"yt","site":"youtube.com/@TechnicalGuruji","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCOhHO2ICt0ti9KAh-QHvttQ","av":"https://yt3.googleusercontent.com/ytc/AIdro_nQFOjj2baePBWQGqL0lgv7SwxZ1uXYo8pg_hViDZb6DEsX=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_veritasium","name":"Veritasium","topic":"tech","kind":"yt","site":"youtube.com/@Veritasium","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA","av":"https://yt3.googleusercontent.com/7vCbvtCqtjQ3YLgsJt7Y952MQV1sBvhllSCSxHP8_sVZdcPCBrITfhkN2RdyCuwPnsByq-1GoA=s88-c-k-c0x00ffffff-no-rj"},
  {"id":"bbcworld","name":"BBC World","topic":"geo","site":"bbc.com","url":"https://feeds.bbci.co.uk/news/world/rss.xml"},
  {"id":"aljazeera","name":"Al Jazeera","topic":"geo","site":"aljazeera.com","url":"https://www.aljazeera.com/xml/rss/all.xml"},
  {"id":"nprworld","name":"NPR World","topic":"geo","site":"npr.org","url":"https://feeds.npr.org/1004/rss.xml"},
@@ -365,7 +445,16 @@ html[data-theme="dark"] .textcard.v2{background:#1c1712!important;color:#f5ede4}
  {"id":"france24","name":"France 24","topic":"geo","site":"france24.com","url":"https://www.france24.com/en/rss"},
  {"id":"unnews","name":"UN News","topic":"geo","site":"news.un.org","url":"https://news.un.org/feed/subscribe/en/news/all/rss.xml"},
  {"id":"statecraft","name":"Responsible Statecraft","topic":"geo","site":"responsiblestatecraft.org","url":"https://responsiblestatecraft.org/feed/"},
-
+ {"id":"yt_caspianreport","name":"CaspianReport","topic":"geo","kind":"yt","site":"youtube.com/@CaspianReport","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCwnKziETDbHJtx78nIkfYug","av":"https://yt3.googleusercontent.com/zTPr0Jg_Xg3qQ0PtpMLspaKm54x4trKqyyKbaob8IjTjx9O5GZGZCRzMpR9dOOeJB4u2ps_F=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_reallifelore","name":"RealLifeLore","topic":"geo","kind":"yt","site":"youtube.com/@RealLifeLore","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCP5tjEmvPItGyLhmjdwP7Ww","av":"https://yt3.googleusercontent.com/ytc/AIdro_lK3FQppzWeqpXhyk8SpqvzzlrKr-pqjpRtY3PUfeF9poY=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_johnnyharris","name":"Johnny Harris","topic":"geo","kind":"yt","site":"youtube.com/@johnnyharris","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCmGSJVG3mCRXVOP4yZrU1Dw","av":"https://yt3.googleusercontent.com/ytc/AIdro_kswBDn49WW5IneVE-5RlKyud5GvdzyQQ5SJQyVvJ4S3pk=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_tldrnewsglobal","name":"TLDR News Global","topic":"geo","kind":"yt","site":"youtube.com/@TLDRnewsGLOBAL","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC-uhvujip5deVcEtLxnW8qg","av":"https://yt3.googleusercontent.com/cnmKA42PxiVPqveXcC6ojF9p-SoJaX8ufTvRKDoNjYkzv2H-jMP0if-gHtie2bIACnSGyhS4Mg=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_polymatter","name":"PolyMatter","topic":"geo","kind":"yt","site":"youtube.com/@PolyMatter","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCgNg3vwj3xt7QOrcIDaHdFg","av":"https://yt3.googleusercontent.com/ytc/AIdro_k7mHPp3VaPARiKIoiAhfRXjAJ3NehjdPPC3pkaDWEOrcg=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_vox","name":"Vox","topic":"geo","kind":"yt","site":"youtube.com/@Vox","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCLXo7UDZvByw2ixzpQCufnA","av":"https://yt3.googleusercontent.com/iak9xjDjDoQHn9UNWSvkobPuxAzK1ApefjPH7HGObwo71AbaiEqdafMjmUJCgOoBFWNKPS2t2eI=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_geographynow","name":"Geography Now","topic":"geo","kind":"yt","site":"youtube.com/@GeographyNow","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCmmPgObSUPw1HL2lq6H4ffA","av":"https://yt3.googleusercontent.com/F6rTK52cIGQiLsyPpCETZfLIVxrQNA2QAOnGNAPWjVU-n5B3LXGnJ2GDxEfl64f0FjGWTX5KSDY=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_aljazeeraenglish","name":"Al Jazeera English","topic":"geo","kind":"yt","site":"youtube.com/@aljazeeraenglish","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCNye-wNBqNL5ZzHSJj3l8Bg","av":"https://yt3.googleusercontent.com/XsTga3Nsfc1E6ZgC6HfHfzTG_3zhuZleOnsKxSK2aILMjwkkIm-0vdALFaU-yt0Lw07iLtbSifk=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_wion","name":"WION","topic":"geo","kind":"yt","site":"youtube.com/@WION","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC_gUM8rL-Lrg6O3adPW9K1g","av":"https://yt3.googleusercontent.com/evxeFzRem76hjPRh_S_B5MvjNhl4yKjSrIzmvwFx3nyEWHBOPHA4jTum6Yys3HRR0IvYmWud=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_visualpolitiken","name":"VisualPolitik EN","topic":"geo","kind":"yt","site":"youtube.com/@VisualPolitikEN","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCT3v6vL2H5HK4loLMc8pmCw","av":"https://yt3.googleusercontent.com/eqz5ugeVac2glrRLe4EczNW9DzWTkhDMkDVnJ3xv1mLWLxfdYlEVHA5J3EMStZd_XiPThzbZzw=s88-c-k-c0x00ffffff-no-rj"},
  {"id":"espn","name":"ESPN","topic":"sports","site":"espn.com","url":"https://www.espn.com/espn/rss/news"},
  {"id":"bbcsport","name":"BBC Sport","topic":"sports","site":"bbc.com","url":"https://feeds.bbci.co.uk/sport/rss.xml"},
  {"id":"cricinfo","name":"ESPNcricinfo","topic":"sports","site":"espncricinfo.com","url":"https://www.espncricinfo.com/rss/content/story/feeds/0.xml"},
@@ -375,7 +464,97 @@ html[data-theme="dark"] .textcard.v2{background:#1c1712!important;color:#f5ede4}
  {"id":"sportstar","name":"Sportstar","topic":"sports","site":"sportstar.thehindu.com","url":"https://sportstar.thehindu.com/feeder/default.rss"},
  {"id":"ndtvsports","name":"NDTV Sports","topic":"sports","site":"sports.ndtv.com","url":"https://feeds.feedburner.com/ndtvsports-latest"},
  {"id":"iesports","name":"Indian Express Sports","topic":"sports","site":"indianexpress.com","url":"https://indianexpress.com/section/sports/feed/"},
- {"id":"f1","name":"Formula 1","topic":"sports","site":"formula1.com","url":"https://www.formula1.com/content/fom-website/en/latest/all.xml"}
+ {"id":"f1","name":"Formula 1","topic":"sports","site":"formula1.com","url":"https://www.formula1.com/content/fom-website/en/latest/all.xml"},
+ {"id":"yt_espn","name":"ESPN","topic":"sports","kind":"yt","site":"youtube.com/@ESPN","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCiWLfSweyRNmLpgEHekhoAg","av":"https://yt3.googleusercontent.com/ytc/AIdro_mjPkMeFcQxySKuGOn-eSPaOaTK55KKtjF7LTkkwidfCP1D=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_icc","name":"ICC","topic":"sports","kind":"yt","site":"youtube.com/@ICC","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCt2JXOLNxqry7B_4rRZME3Q","av":"https://yt3.googleusercontent.com/78fjpGo2Fn7MJOhlLyqamRQaNlMZBP_ZYJiFh5BRRLa2qHi-IlANnhiY7pYEYc_mcFfP7iCxAg=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_formula1","name":"Formula 1","topic":"sports","kind":"yt","site":"youtube.com/@Formula1","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCB_qr75-ydFVKSF9Dmo6izg","av":"https://yt3.googleusercontent.com/vpoaETGREjrZSH2aYrufkv2tOIi8GPVWlwKQsObUGYnStFTDxv7PkX1BysCMG9qOQYij8RVDHQ=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_nba","name":"NBA","topic":"sports","kind":"yt","site":"youtube.com/@NBA","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCWJ2lWNubArHWmf3FIHbfcQ","av":"https://yt3.googleusercontent.com/ptoeRvnDK7RaQ8M79CKnZDredEyuAtIJOkVibN4-VG4fjel7D7NKv4CERr9zitHuKNOof0uN_A=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_premierleague","name":"Premier League","topic":"sports","kind":"yt","site":"youtube.com/@premierleague","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCG5qGWdu8nIRZqJ_GgDwQ-w","av":"https://yt3.googleusercontent.com/zhPMOpUIlmMa_xAgrHYGYrkCSWS-3tE0yPPKVUzh1iiYOF1QDqGtg3ZIbWXjkNmN3l3WPqziRHE=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_olympics","name":"Olympic Games","topic":"sports","kind":"yt","site":"youtube.com/@Olympics","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCTl3QQTvqHFjurroKxexy2Q","av":"https://yt3.googleusercontent.com/ytc/AIdro_mgqNPYKqnE7FG3Pk1zbi0hpKihVPbWSk-Rfsbr0ki0bFPK=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_tennistv","name":"Tennis TV","topic":"sports","kind":"yt","site":"youtube.com/@TennisTV","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCbcxFkd6B9xUU54InHv4Tig","av":"https://yt3.googleusercontent.com/5LSvzH2yR-5cwiFYgialcWg1i82FCyzT4vad-xLuetjhX-43df1_KwZexIYSmQNGoB95F86TQg=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_brfootball","name":"B/R Football","topic":"sports","kind":"yt","site":"youtube.com/@brfootball","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UClvow1RFSyeh5CRwRB_m5sA","av":"https://yt3.googleusercontent.com/eQqpbL5Z8bmj7fpsNQu2ISu6L62q23W9WpqPvoPV0JdbiJXT-vM2rV83nZXavWvOyIX3AuqTFA=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_fifa","name":"FIFA","topic":"sports","kind":"yt","site":"youtube.com/@FIFA","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCpcTrCXblq78GZrTUTLWeBw","av":"https://yt3.googleusercontent.com/9UB1blxIJIz-OQmtHTsGEvYnMSYU3i77CRrYyD4EIA34kxseG0z5BYebP_P7KkWniL1W-7ZN=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_skysportsfootbal","name":"Sky Sports Football","topic":"sports","kind":"yt","site":"youtube.com/@SkySportsFootball","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCZ7wY7MRDSygp63HIEfdQZA","av":"https://yt3.googleusercontent.com/G7z4YBDXcrq58akIZ1fZlHi6wkuDwPUOJyvO-gQcoRg9y1A825phdUuTY7wXIF2bzaj3wG11Wbc=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"miningtech","name":"Mining Technology","topic":"metals","site":"mining-technology.com","url":"https://www.mining-technology.com/feed/"},
+ {"id":"metalminer","name":"MetalMiner","topic":"metals","site":"agmetalminer.com","url":"https://agmetalminer.com/feed/"},
+ {"id":"northernminer","name":"The Northern Miner","topic":"metals","site":"northernminer.com","url":"https://www.northernminer.com/feed/"},
+ {"id":"immining","name":"International Mining","topic":"metals","site":"im-mining.com","url":"https://im-mining.com/feed/"},
+ {"id":"visualcap","name":"Visual Capitalist","topic":"metals","site":"visualcapitalist.com","url":"https://www.visualcapitalist.com/feed/"},
+ {"id":"etmetals","name":"ET Metals & Mining","topic":"metals","site":"economictimes.indiatimes.com","url":"https://economictimes.indiatimes.com/industry/indl-goods/svs/metals-mining/rssfeeds/13357212.cms"},
+ {"id":"blcommod","name":"BusinessLine Commodities","topic":"metals","site":"thehindubusinessline.com","url":"https://www.thehindubusinessline.com/markets/commodities/feeder/default.rss"},
+ {"id":"gnzinc","name":"Zinc Market News","topic":"metals","site":"news.google.com","url":"https://news.google.com/rss/search?q=zinc%20%28price%20OR%20mine%20OR%20mining%20OR%20smelter%20OR%20LME%20OR%20supply%20OR%20demand%20OR%20galvanizing%29%20-nanoparticles%20-supplement%20when%3A7d&hl=en-IN&gl=IN&ceid=IN:en"},
+ {"id":"gnhzl","name":"Lead Market News","topic":"metals","site":"news.google.com","url":"https://news.google.com/rss/search?q=%28%22lead%20prices%22%20OR%20%22lead%20smelter%22%20OR%20%22lead%20mine%22%20OR%20%22lead-acid%22%20OR%20%22lead%20concentrate%22%20OR%20%22refined%20lead%22%29%20-%22on%20road%22%20when%3A14d&hl=en-IN&gl=IN&ceid=IN:en"},
+ {"id":"gnlme","name":"Base Metals · LME","topic":"metals","site":"news.google.com","url":"https://news.google.com/rss/search?q=%28%22base%20metals%22%20OR%20LME%29%20%28copper%20OR%20zinc%20OR%20aluminium%20OR%20nickel%29%20when%3A7d&hl=en-IN&gl=IN&ceid=IN:en"},
+ {"id":"yt_kitco","name":"Kitco NEWS","topic":"metals","kind":"yt","site":"youtube.com/@kitco","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC9ijza42jVR3T6b8bColgvg","av":"https://yt3.googleusercontent.com/x-VhFaTAiy80r_azUb5biMywG3GA54FduOjPfKhkHvb4qb0t4hIVZUkY1VigX4sYclJjnNedGg=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_kitcomining","name":"Kitco Mining","topic":"metals","kind":"yt","site":"youtube.com/@KitcoMining","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCEWyXYbIJGs1GX7VqKExjVg","av":"https://yt3.googleusercontent.com/8sIsP6XeFQn6AtaIGXmpoRmNsfEqh5bis0Z1heDRDzJEpGtbuRQzjRdy8JzSE6QQReIela3_iK0=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_cruxinvestor","name":"Crux Investor","topic":"metals","kind":"yt","site":"youtube.com/@CruxInvestor","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCc0h6rwJD4vr_Rtdasuyn-w","av":"https://yt3.googleusercontent.com/XCJUozz-0IHYVy1fAgi3-1uQauMPYGaIQ_mvLliPiQV_jneXZ6x6X87ipe43sEoHOkJwLhVM=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_miningdotcom","name":"MINING","topic":"metals","kind":"yt","site":"youtube.com/@MiningDotCom","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCUt9Y9yZinNQM-B4hZkPDAw","av":"https://yt3.googleusercontent.com/wNRALgFaZuXp1Ufy4aP2bmATqvUxNxSVa5zBWrgOxWIGXtqNMMf9mR32GuVTLYr9CRhv6fil=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_miningweekly","name":"MiningWeekly","topic":"metals","kind":"yt","site":"youtube.com/@MiningWeekly","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCSWDh2ydfPTTrsBREcC2ihQ","av":"https://yt3.googleusercontent.com/ytc/AIdro_mtVHU1lo1oP2Lcl-LbIowvPhxfAvHu7qkySW_PFelcsQ=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_thehindustanzinc","name":"Hindustan Zinc","topic":"metals","kind":"yt","site":"youtube.com/@thehindustanzinc","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCf_BrqkAnOnpUSTnuR1ck3Q","av":"https://yt3.googleusercontent.com/Y6C-DsT7eeUZQ_grLdTRZ1zeD89FXA3373AXtygstKZE69a4KiP7mwk8kXef_L0Wy9tPxXwECQ=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_rabidmining","name":"Rabid Mining","topic":"metals","kind":"yt","site":"youtube.com/@RabidMining","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCR4HApCTYNfOuZ0nIENAqPg","av":"https://yt3.googleusercontent.com/advh8ItXWUm-CZcrzXioU5Q7z8xdMvDhefi_YcUzoWE5yNXLPphtaWx4bvEQo6zepLRO605ONF0=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_realengineering","name":"Real Engineering","topic":"metals","kind":"yt","site":"youtube.com/@RealEngineering","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCR1IuLEqb6UEA_zQ81kwXfg","av":"https://yt3.googleusercontent.com/ytc/AIdro_mzOoa3L9W_0hApabWg66Ryujuw7FGmLt23dOpIoO5mVNaC=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_businessinsider","name":"Business Insider","topic":"metals","kind":"yt","site":"youtube.com/@BusinessInsider","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCcyq283he07B7_KUX07mmtA","av":"https://yt3.googleusercontent.com/pjDcIrc21oYPCkKpfY1zElDRHhw907VyW4zpuhJP5YCCvZPpyt0de08XM-uECMPQFAsidNK0bw=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_wendoverproducti","name":"Wendover Productions","topic":"metals","kind":"yt","site":"youtube.com/@wendoverproductions","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC9RM-iSvTu1uPJb8X5yp3EQ","av":"https://yt3.googleusercontent.com/OnFIYArpFofrmngLXAsDGHsoVUpPA-yW3oD2ug7J2tq7H4BUcnnQvyfaQ8vw6s5JCiXJu1hb5A=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"wharton","name":"Knowledge at Wharton","topic":"biz","site":"knowledge.wharton.upenn.edu","url":"https://knowledge.wharton.upenn.edu/feed/"},
+ {"id":"sloan","name":"MIT Sloan Review","topic":"biz","site":"sloanreview.mit.edu","url":"https://sloanreview.mit.edu/feed/"},
+ {"id":"notboring","name":"Not Boring","topic":"biz","site":"notboring.co","url":"https://www.notboring.co/feed"},
+ {"id":"generalist","name":"The Generalist","topic":"biz","site":"generalist.com","url":"https://www.generalist.com/feed"},
+ {"id":"acquired","name":"Acquired","topic":"biz","site":"acquired.fm","url":"https://feeds.transistor.fm/acquired"},
+ {"id":"mckinsey","name":"McKinsey Insights","topic":"biz","site":"mckinsey.com","url":"https://www.mckinsey.com/insights/rss"},
+ {"id":"finshots","name":"Finshots","topic":"biz","site":"finshots.in","url":"https://finshots.in/rss/"},
+ {"id":"dailybrief","name":"The Daily Brief","topic":"biz","site":"thedailybrief.zerodha.com","url":"https://thedailybrief.zerodha.com/feed"},
+ {"id":"economistbiz","name":"The Economist · Business","topic":"biz","site":"economist.com","url":"https://www.economist.com/business/rss.xml"},
+ {"id":"fortune","name":"Fortune","topic":"biz","site":"fortune.com","url":"https://fortune.com/feed/"},
+ {"id":"yt_thinkschool","name":"Think School","topic":"biz","kind":"yt","site":"youtube.com/@ThinkSchool","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCKZozRVHRYsYHGEyNKuhhdA","av":"https://yt3.googleusercontent.com/9BhJtkvh3GjjLqtve2o-CKZJPb79ZEwjoqag9JznlIywBimKTeIfpVQMyrnTIYoXXQOm2hY9nA=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_modernmba","name":"Modern MBA","topic":"biz","kind":"yt","site":"youtube.com/@ModernMBA","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCbzVRTkX3bzNZuBd9In4XyA","av":"https://yt3.googleusercontent.com/fxDqgQppI2GXnrfrZwm5mALdYSGGZntboIkrCFh3pdwHY3_5MZqPCbIbgoUpUDjetXVXFLsBm3Q=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_logicallyanswere","name":"Logically Answered","topic":"biz","kind":"yt","site":"youtube.com/@LogicallyAnswered","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCZRoNJu1OszFqABP8AuJIuw","av":"https://yt3.googleusercontent.com/axbrLP33YW584RkXNCxNV8BSRekJUbsblAJmo8hh9a7Z44bpEC_Eh3vXeYCFPajWWfeqI6lznw=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_howmoneyworks","name":"How Money Works","topic":"biz","kind":"yt","site":"youtube.com/@HowMoneyWorks","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCkCGANrihzExmu9QiqZpPlQ","av":"https://yt3.googleusercontent.com/X6trv3DaiGU2CKXmkW-0ihkb0NWX5RZhheiW7PR5BD4MiemI-EqatiM0qBfAcGFW2tgkzmsGjv8=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_harvardbusinessr","name":"Harvard Business Review","topic":"biz","kind":"yt","site":"youtube.com/@HarvardBusinessReview","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCWo4IA01TXzBeGJJKWHOG9g","av":"https://yt3.googleusercontent.com/pLuETMM_cfn5Kdyny-y3YVxgHHsElTOm_k7nh_GGaJ9mSnlDDWIyF_oeYAE7Qabh1zy4mVzI=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_ycombinator","name":"Y Combinator","topic":"biz","kind":"yt","site":"youtube.com/@ycombinator","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCcefcZRL2oaA_uBNeo5UOWg","av":"https://yt3.googleusercontent.com/dGyATx87Fp_s1nZvnupUFSnMqbAPZ6nqRby9Esk1m6YE41iBq-9Z8iGoIgHTCT9SiDBUpP2V=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_business","name":"Bloomberg Originals","topic":"biz","kind":"yt","site":"youtube.com/@business","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCUMZ7gohGI9HcU9VNsr2FJQ","av":"https://yt3.googleusercontent.com/8sL0eqOeU4a1wZBVxn5NOFsug17I2XM0dmCdT7eouq12qE-I-JLCzrzub9Z4SdF0IEt5AzEY=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_cnbci","name":"CNBC International","topic":"biz","kind":"yt","site":"youtube.com/@CNBCi","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCo7a6riBFJ3tkeHjvkXPn1g","av":"https://yt3.googleusercontent.com/znh6yDyIqYc9L2LrVB-9wNeG3tpkYGSP_crkAGIyuakbFdhCYxaLbd3yXpJuwBN7FfgB_9LElQ=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_economicsexplain","name":"Economics Explained","topic":"biz","kind":"yt","site":"youtube.com/@EconomicsExplained","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCZ4AMrDcNrfy3X6nsU8-rPg","av":"https://yt3.googleusercontent.com/og23LzdOU3Smc7MJWsnH0b0JJ8kouBIiIvwLJTIkxWPV9uAFdPpcp0PYDwgM4QYMb0i7_ut5=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_cnbc","name":"CNBC","topic":"biz","kind":"yt","site":"youtube.com/@CNBC","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCvJJ_dzjViJCoLf5uKUTwoA","av":"https://yt3.googleusercontent.com/sS9OtcPLL1vQNfGnRudALfNzfpHVy7qwRRKTYF4HEfyICGTfXfHsfP2hhIPgKK0iBxW7p1lH1g=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"theprint","name":"ThePrint Politics","topic":"india","site":"theprint.in","url":"https://theprint.in/category/politics/feed/"},
+ {"id":"scroll","name":"Scroll","topic":"india","site":"scroll.in","url":"https://feeds.feedburner.com/ScrollinArticles.rss"},
+ {"id":"iepolitics","name":"Political Pulse","topic":"india","site":"indianexpress.com","url":"https://indianexpress.com/section/political-pulse/feed/"},
+ {"id":"thehindu","name":"The Hindu · Lead","topic":"india","site":"thehindu.com","url":"https://www.thehindu.com/opinion/lead/feeder/default.rss"},
+ {"id":"ndtv","name":"NDTV India","topic":"india","site":"ndtv.com","url":"https://feeds.feedburner.com/ndtvnews-india-news"},
+ {"id":"ht","name":"Hindustan Times","topic":"india","site":"hindustantimes.com","url":"https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml"},
+ {"id":"mintpol","name":"Mint Politics","topic":"india","site":"livemint.com","url":"https://www.livemint.com/rss/politics"},
+ {"id":"news18","name":"News18 Politics","topic":"india","site":"news18.com","url":"https://www.news18.com/commonfeeds/v1/eng/rss/politics.xml"},
+ {"id":"firstpost","name":"Firstpost Politics","topic":"india","site":"firstpost.com","url":"https://www.firstpost.com/commonfeeds/v1/mfp/rss/politics.xml"},
+ {"id":"indiatoday","name":"India Today","topic":"india","site":"indiatoday.in","url":"https://www.indiatoday.in/rss/1206514"},
+ {"id":"yt_dhruvrathee","name":"Dhruv Rathee","topic":"india","kind":"yt","site":"youtube.com/@dhruvrathee","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC-CSyyi47VX1lD9zyeABW3w","av":"https://yt3.googleusercontent.com/ATJuCH36wHPiFwumVBm423ouLVGQtq2pkPMOlSCclqqXErazOWyl4n07MRmbFnSJTL5P02Fq=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_theprintindia","name":"ThePrint","topic":"india","kind":"yt","site":"youtube.com/@ThePrintIndia","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCuyRsHZILrU7ZDIAbGASHdA","av":"https://yt3.googleusercontent.com/ytc/AIdro_nMjCtRtaaJl-ksFsk17Qs-BDwF0M_bc7VyO5Mp-aiV1g=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_thelallantop","name":"The Lallantop","topic":"india","kind":"yt","site":"youtube.com/@TheLallantop","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCx8Z14PpntdaxCt2hakbQLQ","av":"https://yt3.googleusercontent.com/CdR2ybs_Tz3mnJANjVWszTsYsSQbVmFUdYnqndK-K7j-tKRYH6Yz8gZpHb5bOvEtgFyHyAzMgQ=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_mohak_mangal","name":"Mohak Mangal","topic":"india","kind":"yt","site":"youtube.com/@mohak_mangal","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCz4a7agVFr1TxU-mpAP8hkw","av":"https://yt3.googleusercontent.com/XD4bb1LLkWZ4vUpgQ3EhIhIUZcs_AD_oT7G_jkrWxYm4KYPrF0u5TQ8vkKFas_76qbaujXcfXg=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_abhiandniyu","name":"Abhi and Niyu","topic":"india","kind":"yt","site":"youtube.com/@abhiandniyu","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCsDTy8jvHcwMvSZf_JGi-FA","av":"https://yt3.googleusercontent.com/0I1uLsYBGtf9jIKHPmbgbfFkWWenA8Utkw-HPZWjNm1HG1619C8mtp39_heXmrWqbkuw3JFTzw=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_ndtvindia","name":"NDTV India","topic":"india","kind":"yt","site":"youtube.com/@NDTVIndia","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC9CYT9gSNLevX5ey2_6CK0Q","av":"https://yt3.googleusercontent.com/95hhgeU4bzgeSppmif-8A8jveJThMdHMwpx04an-TGYounr7CaViWIOqL4zbT4F0a_Si2bqH=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_indiatoday","name":"India Today","topic":"india","kind":"yt","site":"youtube.com/@IndiaToday","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCYPvAwZP8pZhSMW8qs7cVCw","av":"https://yt3.googleusercontent.com/zmdnM_PEm9R4tR4FL4n2GdTZ3vxFFMTUuxl4Tkw18Okng69ik68jGaoFJnYqdVYlDgJHVr7G9w=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_ravishkumaroffic","name":"Ravish Kumar Official","topic":"india","kind":"yt","site":"youtube.com/@ravishkumar.official","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC0yXUUIaPVAqZLgRjvtMftw","av":"https://yt3.googleusercontent.com/X56fA0bSTvqSEoSIRPzggye_fFdKQQ9IZ8O9hoA5ZaEaSfJsXawGplhVLrhCwuFactWHSX9iBQ=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_studyiqeducation","name":"StudyIQ IAS","topic":"india","kind":"yt","site":"youtube.com/@StudyIQEducationLtd","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCrC8mOqJQpoB7NuIMKIS6rQ","av":"https://yt3.googleusercontent.com/QnU8L8IUm5IHAsjvhiNrDqjNhJWX_MWrvwMeVyBWrjP_vnhuhmSIsuQ6Lr5dbTqH2Le5WeGWDA=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_newslaundry","name":"newslaundry","topic":"india","kind":"yt","site":"youtube.com/@newslaundry","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCustbySVJGb659WDpdkeATg","av":"https://yt3.googleusercontent.com/ytc/AIdro_kIKMI8h_q7kpwTxhzlCPmwZh39C7zZ4nPqkLJTjOycAio=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"freefincal","name":"freefincal","topic":"fin","site":"freefincal.com","url":"https://freefincal.com/feed/"},
+ {"id":"safal","name":"Safal Niveshak","topic":"fin","site":"safalniveshak.com","url":"https://www.safalniveshak.com/feed/"},
+ {"id":"jago","name":"Jago Investor","topic":"fin","site":"jagoinvestor.com","url":"https://www.jagoinvestor.com/feed"},
+ {"id":"damodaran","name":"Musings on Markets","topic":"fin","site":"aswathdamodaran.blogspot.com","url":"https://aswathdamodaran.blogspot.com/feeds/posts/default"},
+ {"id":"awocs","name":"A Wealth of Common Sense","topic":"fin","site":"awealthofcommonsense.com","url":"https://awealthofcommonsense.com/feed/"},
+ {"id":"odad","name":"Of Dollars and Data","topic":"fin","site":"ofdollarsanddata.com","url":"https://ofdollarsanddata.com/feed/"},
+ {"id":"mintmoney","name":"Mint Money","topic":"fin","site":"livemint.com","url":"https://www.livemint.com/rss/money"},
+ {"id":"etwealth","name":"ET Wealth","topic":"fin","site":"economictimes.indiatimes.com","url":"https://economictimes.indiatimes.com/wealth/rssfeeds/837555174.cms"},
+ {"id":"vro","name":"Value Research","topic":"fin","site":"valueresearchonline.com","url":"https://www.valueresearchonline.com/rss/"},
+ {"id":"varsity","name":"Zerodha Varsity","topic":"fin","site":"zerodha.com","url":"https://zerodha.com/varsity/feed/"},
+ {"id":"yt_carachanaranade","name":"CA Rachana Phadke Ranade","topic":"fin","kind":"yt","site":"youtube.com/@CARachanaRanade","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCe3qdG0A_gr-sEdat5y2twQ","av":"https://yt3.googleusercontent.com/PGNAw6xUxZZzey0iRrixLpSrT3k55kia0fDK_7VTdjnRbBzwUkjmla6clurSihfbi8FtTKB6SQ=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_labourlawadvisor","name":"Labour Law Advisor","topic":"fin","kind":"yt","site":"youtube.com/@LabourLawAdvisor","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCVOTBwF0vnSxMRIbfSE_K_g","av":"https://yt3.googleusercontent.com/1njlOeLwAC7FnKj6LBs0a-Vnx09DkMYHeUc-rD2PcnNwO9weSwoiqvPUaaXimelx_zkd4wfl=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_warikoo","name":"warikoo","topic":"fin","kind":"yt","site":"youtube.com/@warikoo","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCRzYN32xtBf3Yxsx5BvJWJw","av":"https://yt3.googleusercontent.com/Xmf5LtdlD2A7hOScjvc0nh87d1YfbfF458lN7Ot5T1a1CQePP6vNEmhZuj0x0TSz-37DBMzUsw=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_pranjalkamra","name":"Pranjal Kamra","topic":"fin","kind":"yt","site":"youtube.com/@PranjalKamra","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCwAdQUuPT6laN-AQR17fe1g","av":"https://yt3.googleusercontent.com/W8KcmgeMUaE-5qFILdwvl9xMTZkaCPfrGfnxy8jedThtymmRdTsT2iKMVsuroyDLsposHssf=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_akshatzayn","name":"Akshat Shrivastava","topic":"fin","kind":"yt","site":"youtube.com/@AkshatZayn","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCqW8jxh4tH1Z1sWPbkGWL4g","av":"https://yt3.googleusercontent.com/8PMdFhYNxoSxGK4u7A_14UMyMzDbPNph_R_oUjhQSAz2kf0arjW_4IEH2HyFWlMfgOaVxIX7aw=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_zerodhaonline","name":"Zerodha","topic":"fin","kind":"yt","site":"youtube.com/@zerodhaonline","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC59YUBhNLMkS2Q8NBWBGHAA","av":"https://yt3.googleusercontent.com/k3qsuWaC2WMf4VJM2mvep6lR0Ud65666SP6uF0nZ1ilhh21vxTzyk_XTjeADjr1RmEPevaewfuc=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_aswathdamodarano","name":"Aswath Damodaran","topic":"fin","kind":"yt","site":"youtube.com/@AswathDamodaranonValuation","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCLvnJL8htRR1T9cbSccaoVw","av":"https://yt3.googleusercontent.com/ytc/AIdro_nLeDwg82IPX-atK3fzEvmAgDRHElrHDfVyTs-6kB_ihg=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_theplainbagel","name":"The Plain Bagel","topic":"fin","kind":"yt","site":"youtube.com/@ThePlainBagel","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCFCEuCsyWP0YkP3CZ3Mr01Q","av":"https://yt3.googleusercontent.com/ytc/AIdro_lP44aDeBvzShX0gPVRsL9UYY7_VlGf0CG0I9PDaHib0Vw=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_pboyle","name":"Patrick Boyle","topic":"fin","kind":"yt","site":"youtube.com/@PBoyle","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCASM0cgfkJxQ1ICmRilfHLw","av":"https://yt3.googleusercontent.com/cq4tU8wKdp_Y7yZIBxwAsSzecE-3VYDLkRXGo08-FuFwP_fwl7aMDTWY-_OEWGSw5iWDu-S29w=s88-c-k-c0x00ffffff-no-rj"},
+ {"id":"yt_financewithshara","name":"Finance With Sharan","topic":"fin","kind":"yt","site":"youtube.com/@financewithsharan","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCwVEhEzsjLym_u1he4XWFkg","av":"https://yt3.googleusercontent.com/0IPNVmJCz3CAkju6UbQTaSSSVs_B5T0SrcQjwD5-syayDP7WCFxeoL3wAqgxwaEZG0KKY1-1LQ=s88-c-k-c0x00ffffff-no-rj"}
 ]
 </script>
 
@@ -399,6 +578,10 @@ html[data-theme="dark"] .textcard.v2{background:#1c1712!important;color:#f5ede4}
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></symbol>
   <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-7 4 14 3-7h5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></symbol>
 </svg>
 
 <div class="progress" id="progress"><i></i></div>
@@ -454,6 +637,8 @@ html[data-theme="dark"] .textcard.v2{background:#1c1712!important;color:#f5ede4}
   <button data-act="iosclose" aria-label="Dismiss"><svg class="ico"><use href="#i-close"/></svg></button>
 </div>
 
+<div class="shv" id="shv" role="dialog" aria-modal="true" aria-label="Shorts"><div class="shbox" id="shbox"></div></div>
+
 <div class="sv" id="sv" role="dialog" aria-modal="true" aria-label="Story">
   <button class="svnav prev" data-sv="prevsrc" aria-label="Previous source"><svg class="ico"><use href="#i-left"/></svg></button>
   <div class="svbox" id="svbox"></div>
@@ -464,6 +649,9 @@ html[data-theme="dark"] .textcard.v2{background:#1c1712!important;color:#f5ede4}
 (() => {
 "use strict";
 
+/* ================= app config (the only part that differs between Pulse and Gauri's Pulse) ================= */
+const APP = "pulse";            // storage + cache prefix
+const OWNER = "";              // name in the greeting ("" for none)
 /* ================= config ================= */
 const SOURCES = JSON.parse(document.getElementById("sources").textContent);
 const SRC = Object.fromEntries(SOURCES.map(s => [s.id, s]));
@@ -474,13 +662,24 @@ const TOPICS = [
   {id:"tech", name:"Tech"},
   {id:"geo", name:"Geopolitics"},
   {id:"sports", name:"Sports"},
+  {id:"metals", name:"Metals & Mining"},
+  {id:"biz", name:"Business Cases"},
+  {id:"india", name:"Indian Politics"},
+  {id:"fin", name:"Finance"},
+];
+const FORMATS = [
+  {id:"all", name:"Everything", ico:"pulse"},
+  {id:"article", name:"Articles", ico:"doc"},
+  {id:"video", name:"Videos", ico:"play"},
+  {id:"short", name:"Shorts", ico:"bolt"},
 ];
 const TOPIC_NAME = Object.fromEntries(TOPICS.map(t => [t.id, t.name]));
+const TOPIC_SHORT = { ai: "AI", pm: "Product", tech: "Tech", geo: "World", sports: "Sports", metals: "Metals", biz: "Business", india: "India", fin: "Finance" };
 const TOPIC_GRAD = {
-  ai:["#962fbf","#4f5bd5"], pm:["#fa7e1e","#d62976"], tech:["#0095f6","#4f5bd5"],
-  geo:["#d62976","#962fbf"], sports:["#feda75","#fa7e1e"]
+  ai:["#962fbf","#4f5bd5"], pm:["#fa7e1e","#d62976"], tech:["#0095f6","#4f5bd5"], geo:["#d62976","#962fbf"], sports:["#feda75","#fa7e1e"],
+  metals:["#8a8d91","#3a3f47"], biz:["#fa7e1e","#962fbf"], india:["#ff9933","#138808"], fin:["#f5b301","#e1306c"]
 };
-const PER_SOURCE = 12;       // newest N posts per source enter the shuffle
+const PER_SOURCE = 10;       // newest N posts per source enter the shuffle
 const PAGE = 12;             // posts rendered per scroll page
 const CONCURRENCY = 3;       // parallel source fetches (rss2json rate-limits bursts)
 const TIMEOUT = 12000;
@@ -503,20 +702,28 @@ const S = {
   order: [],                 // current shuffled list
   shown: 0,
   topic: "all",
+  format: "all",             // all | article | video | short
   query: "",
   view: "home",
   pending: 0,                // items that arrived after the current shuffle
   loading: false,
-  seenStories: new Set(JSON.parse(SS.getItem("pulse_seen") || "[]")),
-  liked: new Map(JSON.parse(SS.getItem("pulse_liked") || "[]")),
-  saved: new Map(JSON.parse(SS.getItem("pulse_saved") || "[]")),
+  seenStories: new Set(JSON.parse(SS.getItem(APP + "_seen") || "[]")),
+  liked: new Map(JSON.parse(SS.getItem(APP + "_liked") || "[]")),
+  saved: new Map(JSON.parse(SS.getItem(APP + "_saved") || "[]")),
   savedLayout: "grid",
   snapshotAt: null,
 };
+// Posts you've already scrolled past (kept 7 days on this device), so every refresh leads with what's new to you.
+const SEEN_KEY = () => APP + "_seenposts";
+S.seen = new Map(JSON.parse(LS.getItem(SEEN_KEY()) || "[]").filter(([, t]) => Date.now() - t < 7 * 864e5));
+const isSeen = it => S.seen.has(it.link);
+let seenSaveT;
+const markSeen = link => { if (!link || S.seen.has(link)) return; S.seen.set(link, Date.now()); clearTimeout(seenSaveT);
+  seenSaveT = setTimeout(() => LS.setItem(SEEN_KEY(), JSON.stringify([...S.seen].slice(-4000))), 800); };
 const persist = () => {
-  SS.setItem("pulse_liked", JSON.stringify([...S.liked]));
-  SS.setItem("pulse_saved", JSON.stringify([...S.saved]));
-  SS.setItem("pulse_seen", JSON.stringify([...S.seenStories]));
+  SS.setItem(APP + "_liked", JSON.stringify([...S.liked]));
+  SS.setItem(APP + "_saved", JSON.stringify([...S.saved]));
+  SS.setItem(APP + "_seen", JSON.stringify([...S.seenStories]));
 };
 
 /* ================= helpers ================= */
@@ -558,7 +765,8 @@ const parseDate = s => {
 const favicon = site => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=64`;
 const avatar = (src, cls = "av") => {
   const [a, b] = TOPIC_GRAD[src.topic] || ["#999", "#666"];
-  return `<span class="${cls}" style="background:linear-gradient(135deg,${a},${b})">${esc(initials(src.name))}<img src="${favicon(src.site)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`;
+  const pic = src.av || favicon(src.site);
+  return `<span class="${cls}" style="background:linear-gradient(135deg,${a},${b})">${esc(initials(src.name))}<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`;
 };
 const cardGrad = item => {
   const g = [["#feda75","#fa7e1e","#d62976"],["#d62976","#962fbf","#4f5bd5"],["#fa7e1e","#d62976","#962fbf"],["#4f5bd5","#962fbf","#d62976"],["#405de6","#5851db","#833ab4"],["#833ab4","#c13584","#e1306c"]];
@@ -589,13 +797,28 @@ function cleanImg(u) {
   if (m && +m[1] < 400 && +m[2] < 400) return "";
   return u.replace(/(ichef\.bbci\.co\.uk\/(?:ace|news)\/(?:standard|ws))\/\d{2,4}\//, "$1/976/");
 }
+const YT_ID = /(?:v=|\/shorts\/|youtu\.be\/)([\w-]{11})/;
+const ytText = t => t.replace(/https?:\/\/\S+/g, "").replace(/(^|\s)#[^\s#]+/g, "$1").replace(/\s+/g, " ").trim();
 function mk(src, o) {
-  const link = safeUrl(o.link); if (!link || !o.title) return null;
-  let text = textOf(o.text);
-  let score = +o.score || 0, scoreLabel = o.scoreLabel || "", comments = +o.comments || 0;
-  const pts = /Points:\s*(\d+)/.exec(text);
-  if (pts) { score = +pts[1]; scoreLabel = "points"; const c = /# Comments:\s*(\d+)/.exec(text); if (c) comments = +c[1]; text = text.replace(/Article URL:.*$/, "").trim(); }
-  return { src: src.id, title: textOf(o.title).slice(0, 300), link, date: typeof o.date === "number" ? o.date : parseDate(o.date), img: cleanImg(o.img), text: text.slice(0, 600), score, scoreLabel, comments };
+  let link = safeUrl(o.link); if (!link || !o.title) return null;
+  let title = textOf(o.title).slice(0, 300), text = textOf(o.text), by = o.by || "";
+  let kind = "article", vid = "", img = cleanImg(o.img);
+  if (src.kind === "yt") {
+    const m = YT_ID.exec(link); if (!m) return null;
+    vid = m[1]; kind = o.kind || (/\/shorts\//.test(link) ? "short" : "video");
+    link = kind === "short" ? `https://www.youtube.com/shorts/${vid}` : `https://www.youtube.com/watch?v=${vid}`;
+    img = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
+    text = ytText(text);
+    title = title.replace(/(\s+#[^\s#]+)+\s*$/, "").trim() || title;   // drop trailing #hashtags
+  } else if (/Points:\s*\d+/.test(text)) {   // Hacker News: lift points / comments out of the boilerplate
+    o = { ...o, score: +/Points:\s*(\d+)/.exec(text)[1], scoreLabel: "points", comments: +(/# Comments:\s*(\d+)/.exec(text) || [0, 0])[1] };
+    text = text.replace(/Article URL:.*$/, "").trim();
+  } else if (/news\.google\.com/.test(src.url)) {
+    const g = /^(.*\S)\s+-\s+([^-]{2,60})$/.exec(title); if (g && !by) { title = g[1]; by = g[2].trim(); }
+    text = "";
+  }
+  return { src: src.id, title, link, date: typeof o.date === "number" ? o.date : parseDate(o.date), img, text: text.slice(0, 600),
+    score: +o.score || 0, scoreLabel: o.scoreLabel || "", comments: +o.comments || 0, kind, vid, by };
 }
 // Route 1: rss2json (adds CORS, returns JSON). Free, no key, 10 newest items per feed.
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -626,17 +849,18 @@ function parseXml(src, xml) {
       const ln = c.localName.toLowerCase(), u = c.getAttribute("url");
       if (u && (ln === "thumbnail" || (ln === "content" && (/image/.test(c.getAttribute("type") || c.getAttribute("medium") || "") || /\.(jpe?g|png|webp)/i.test(u))) || (ln === "enclosure" && /image/.test(c.getAttribute("type") || "")))) { img = u; break; }
     }
-    const desc = kid(n, "description", "summary"), cont = kid(n, "encoded", "content");
+    const desc = kid(n, "description", "summary") || n.getElementsByTagNameNS("*", "description")[0], cont = kid(n, "encoded", "content");
+    const stat = n.getElementsByTagNameNS("*", "statistics")[0], views = stat ? +stat.getAttribute("views") || 0 : 0;
     const date = kid(n, "pubdate", "published", "updated", "date");
-    return mk(src, { title: kid(n, "title")?.textContent, link, date: date?.textContent?.trim(), img: img || firstImg(cont?.textContent) || firstImg(desc?.textContent), text: desc?.textContent || cont?.textContent });
+    return mk(src, { title: kid(n, "title")?.textContent, link, date: date?.textContent?.trim(), img: img || firstImg(cont?.textContent) || firstImg(desc?.textContent), text: desc?.textContent || cont?.textContent, score: views, scoreLabel: views ? "views" : "" });
   });
 }
 const viaDirect = async src => parseXml(src, await getText(src.url));
-const viaAllOrigins = async src => parseXml(src, await getText("https://api.allorigins.win/raw?url=" + encodeURIComponent(src.url), false, 6000));
-async function viaHF(src) {
+async function viaHF(src) {     // Hugging Face daily papers (JSON API with CORS)
   const d = await getText(src.url, true);
   return d.slice(0, 20).map(p => mk(src, { title: p.title || p.paper?.title, link: "https://huggingface.co/papers/" + (p.paper?.id || ""), date: p.publishedAt, img: p.thumbnail, text: p.summary || p.paper?.summary, score: p.paper?.upvotes, scoreLabel: "upvotes" }));
 }
+const viaAllOrigins = async src => parseXml(src, await getText("https://api.allorigins.win/raw?url=" + encodeURIComponent(src.url), false, 6000));
 
 const viaOwnProxy = async src => parseXml(src, await getText(PROXY + encodeURIComponent(src.url)));
 // Circuit breakers: once a free relay starts refusing, stop hammering it for this refresh.
@@ -645,7 +869,7 @@ async function scrapeSource(src) {
   S.status[src.id] = { ...(S.status[src.id] || {}), state: "loading" };
   const routes = src.type === "hf" ? [["direct", viaHF]] : [
     ...(PROXY ? [["live", viaOwnProxy]] : []),
-    ["direct", viaDirect],
+    ...(src.kind === "yt" ? [] : [["direct", viaDirect]]),
     ["rss2json", viaRss2json],
     ["proxy", viaAllOrigins],
   ];
@@ -676,8 +900,9 @@ async function loadSnapshot() {
   } catch { return 0; }
 }
 
-async function refresh() {
+async function refresh(manual = true) {
   if (S.loading) return;
+  const before = new Set(S.items.keys());
   S.loading = true;
   setProgress(0); spinRefresh(true);
   const firstPaint = S.items.size === 0;
@@ -698,7 +923,7 @@ async function refresh() {
         for (const it of items) {
           const old = S.items.get(it.link);
           if (!old) newCount++;
-          else { if (!it.img) it.img = old.img; if (!it.score && old.score) { it.score = old.score; it.scoreLabel = old.scoreLabel; it.comments = old.comments; } if (!it.date) it.date = old.date; }
+          else { if (!it.img) it.img = old.img; if (!it.score && old.score) { it.score = old.score; it.scoreLabel = old.scoreLabel; } if (!it.date) it.date = old.date; }
           S.items.set(it.link, it);
         }
         S.status[src.id] = { state: "ok", count: items.length, via };
@@ -714,11 +939,14 @@ async function refresh() {
   };
   await Promise.all(Array.from({ length: PROXY ? 8 : CONCURRENCY }, worker));
   S.loading = false; spinRefresh(false); setProgress(1);
-  const ok = Object.values(S.status).filter(s => s.state === "ok").length;
-  if (!painted || firstPaint) { reshuffle(); render(); hideNewPill(); }
+  const added = [...S.items.keys()].filter(k => !before.has(k)).length;
+  // A refresh you asked for redraws with the newest, unseen posts on top. One that ran on its own
+  // (app reopened) only redraws if you're at the top, otherwise it offers the "New posts" pill.
+  if (!painted || firstPaint || ((manual || scrollY < 300) && S.view === "home" && !$("#shv").classList.contains("on"))) { reshuffle(); render(); hideNewPill(); }
+  else if (added) { S.pending = added; showNewPill(); }
   renderRight();
-  const live = Object.values(S.status).filter(s => s.state === "ok" && s.via !== "snapshot").length;
-  if (!S.items.size) renderEmpty(); else toast(`${live} sources scraped live · ${ok - live} from snapshot · ${S.items.size} stories`);
+  if (!S.items.size) renderEmpty();
+  else if (!firstPaint) toast(added ? `${added} new posts · updated ${ago(S.snapshotAt)} ago` : `You're up to date · feed updated ${ago(S.snapshotAt) === "now" ? "just now" : ago(S.snapshotAt) + " ago"}`);
 }
 
 /* ================= ordering ================= */
@@ -728,7 +956,7 @@ const H = 36e5;
 
 // Group the same story told by different outlets; the best-looking copy leads, the rest become "Also on".
 function cluster(items) {
-  const now = Date.now(), recent = items.filter(i => i.date && now - i.date < 4 * 864e5);
+  const now = Date.now(), recent = items.filter(i => i.kind !== "short" && i.date && now - i.date < 4 * 864e5);
   const toks = new Map(recent.map(i => [i, words(i.title)]));
   const df = new Map();
   for (const ws of toks.values()) for (const w of ws) df.set(w, (df.get(w) || 0) + 1);
@@ -764,21 +992,35 @@ function heat(it) {
   const age = it.date ? (Date.now() - it.date) / H : 96;
   let h = Math.exp(-age / 30);                                     // freshness: ~0.45 at a day old
   h += Math.min(1, (coverage(it) - 1) * 0.3);                       // several outlets on it = big story
-  if (it.score) h += it.scoreLabel === "points" ? Math.log10(it.score + 1) / 3.5 : Math.log10(it.score + 1) / 2.5;
+  if (it.score) h += it.scoreLabel === "views" ? Math.max(0, Math.log10(it.score + 1) - 3) / 3.5    // 100K views ≈ +0.57
+    : it.scoreLabel === "points" ? Math.log10(it.score + 1) / 3.5 : Math.log10(it.score + 1) / 2.5;   // HN points, HF upvotes
   if (it.img) h += 0.15;
   return h;
 }
-// Pick hottest first, but never the same source within 3 posts, nor 3 posts of one topic in a row.
+// Pick hottest first, but never the same source within 3 posts, nor 3 in a row of one topic or one format.
 function diversify(list) {
   const pool = list.map(i => ({ i, h: heat(i) * (0.8 + Math.random() * 0.4) })).sort((a, b) => b.h - a.h).map(x => x.i);
-  const out = [], srcs = [], tops = [];
-  const okTopic = i => tops.length < 2 || tops[0] !== tops[1] || SRC[i.src].topic !== tops[1];
+  const out = [], srcs = [], tops = [], kinds = [];
+  const ok3 = (arr, v) => arr.length < 2 || arr[0] !== arr[1] || v !== arr[1];
+  const fits = i => !srcs.includes(i.src) && ok3(tops, SRC[i.src].topic) && ok3(kinds, i.kind);
   while (pool.length) {
-    let k = pool.findIndex(i => !srcs.includes(i.src) && okTopic(i));
+    let k = pool.findIndex(fits);
     if (k < 0) k = pool.findIndex(i => !srcs.includes(i.src)); if (k < 0) k = 0;
     const [it] = pool.splice(k, 1); out.push(it);
     srcs.push(it.src); if (srcs.length > 3) srcs.shift();
     tops.push(SRC[it.src].topic); if (tops.length > 2) tops.shift();
+    kinds.push(it.kind); if (kinds.length > 2) kinds.shift();
+  }
+  return out;
+}
+// Keep the round-robin order but nudge items so no topic repeats back to back, no format runs 3 long, no source within 3.
+function smooth(list) {
+  const out = [], pool = list.slice();
+  while (pool.length) {
+    const a = out[out.length - 1], b = out[out.length - 2], recent = out.slice(-3).map(i => i.src);
+    const fits = i => !recent.includes(i.src) && (!a || SRC[i.src].topic !== SRC[a.src].topic || S.topic !== "all") && !(a && b && a.kind === b.kind && i.kind === a.kind);
+    let k = pool.slice(0, 8).findIndex(fits); if (k < 0) k = 0;
+    out.push(pool.splice(k, 1)[0]);
   }
   return out;
 }
@@ -793,29 +1035,36 @@ function reshuffle() {
   for (const it of all) {
     const src = SRC[it.src];
     if (it.dupOf || (S.topic !== "all" && src.topic !== S.topic)) continue;
-    if (q && !(it.title + " " + it.text + " " + src.name).toLowerCase().includes(q)) continue;
-    (by[it.src] ||= []).push(it);
+    if (q && !(it.title + " " + it.text + " " + src.name + " " + it.by).toLowerCase().includes(q)) continue;
+    (by[it.src + it.kind] ||= []).push(it);
   }
-  const keep = Object.values(by).flatMap(l => l.sort((a, b) => b.date - a.date).slice(0, q ? 50 : PER_SOURCE));
+  const all2 = Object.values(by).flatMap(l => l.sort((a, b) => b.date - a.date).slice(0, q ? 50 : PER_SOURCE));
   const age = i => i.date ? Date.now() - i.date : Infinity;
-  const fresh = keep.filter(i => age(i) < 48 * H), week = keep.filter(i => age(i) >= 48 * H && age(i) < 7 * 864e5), older = keep.filter(i => age(i) >= 7 * 864e5);
-  if (S.topic === "all" && !q) {
-    // "For you": rotate through topics so slower-moving AI / product reads aren't buried by breaking news
-    const lanes = TOPICS.filter(t => t.id !== "all").map(t => {
-      const f = fresh.filter(i => SRC[i.src].topic === t.id), w = week.filter(i => SRC[i.src].topic === t.id);
-      return [...diversify(f), ...diversify(w)];
-    }).filter(l => l.length);
-    S.order = []; let last = null;
-    while (lanes.some(l => l.length)) {
-      const round = shuffle(lanes.filter(l => l.length));
-      if (round.length > 1 && SRC[round[0][0].src].topic === last) round.push(round.shift());
-      for (const l of round) { const it = l.shift(); S.order.push(it); last = SRC[it.src].topic; }
-    }
-  } else S.order = [...diversify(fresh), ...diversify(week)];
+  const shorts = all2.filter(i => i.kind === "short");
+  const newShort = i => age(i) < 7 * 864e5 && !isSeen(i);
+  S.shorts = [...diversify(shorts.filter(newShort)), ...shorts.filter(i => !newShort(i)).sort((a, b) => b.date - a.date)];
+  const keep = S.format === "short" ? [] : all2.filter(i => i.kind !== "short" && (S.format === "all" || i.kind === S.format));
+  const recent = keep.filter(i => age(i) < 7 * 864e5 && (q || !isSeen(i)));
+  const fresh = recent.filter(i => age(i) < 48 * H), week = recent.filter(i => age(i) >= 48 * H);
+  const older = keep.filter(i => !recent.includes(i));   // seen before, or older than a week
+  // Lanes per topic × format (articles / videos), taken round-robin, so neither news nor video channels crowd the rest out.
+  const kinds = S.format === "all" ? ["article", "video"] : [S.format];
+  const topics = S.topic === "all" ? TOPICS.filter(t => t.id !== "all").map(t => t.id) : [S.topic];
+  if (q) S.order = [...diversify(fresh), ...diversify(week)];
+  else {
+    const lanes = topics.flatMap(t => kinds.map(k => {
+      const mine = i => SRC[i.src].topic === t && i.kind === k;
+      return [...diversify(fresh.filter(mine)), ...diversify(week.filter(mine))];
+    })).filter(l => l.length);
+    const rr = [];
+    while (lanes.some(l => l.length)) for (const l of shuffle(lanes.filter(l => l.length))) rr.push(l.shift());
+    S.order = smooth(rr);
+  }
   S.olderStart = S.order.length;
-  S.order.push(...older.sort((a, b) => b.date - a.date));
-  S.top = q ? [] : keep.filter(i => age(i) < 36 * H && (coverage(i) > 1 || i.score >= 150 || (i.scoreLabel === "upvotes" && i.score >= 20) || age(i) < 6 * H))
-    .sort((a, b) => heat(b) - heat(a)).slice(0, 10);
+  S.order.push(...older.sort((a, b) => (isSeen(a) - isSeen(b)) || b.date - a.date));
+  S.top = q ? [] : keep.filter(i => !isSeen(i) && age(i) < 36 * H && (coverage(i) > 1 || (i.scoreLabel === "views" ? i.score >= 100000 : i.scoreLabel === "points" ? i.score >= 150 : i.score >= 20) || age(i) < 4 * H))
+    .sort((a, b) => heat(b) - heat(a));
+  { const per = {}; S.top = S.top.filter(i => S.topic !== "all" || (per[SRC[i.src].topic] = (per[SRC[i.src].topic] || 0) + 1) <= 2).slice(0, 10); }   // at most 2 per topic in For you
   S.shown = 0; S.pending = 0;
 }
 
@@ -828,15 +1077,25 @@ function spinRefresh(on) { $$('[data-act="refresh"] .ico').forEach(i => i.classL
 
 function renderSkeleton() {
   const v = $("#view");
-  v.innerHTML = storiesShell() + chipsHtml() + `<div class="feed">${Array.from({ length: 3 }, () => `
+  v.innerHTML = helloHtml() + storiesShell() + chipsHtml() + `<div class="feed">${Array.from({ length: 3 }, () => `
     <div class="skelpost shimmer"><div class="row"><div class="c"></div><div class="l" style="width:40%"></div></div><div class="m"></div>
     <div class="row" style="padding-top:12px"><div class="l" style="width:70%"></div></div><div class="row"><div class="l" style="width:50%"></div></div></div>`).join("")}</div>`;
   renderStories();
 }
 const storiesShell = () => `<div class="stories" id="stories" aria-label="Sources"></div>`;
 function chipsHtml() {
-  const count = t => t === "all" ? S.items.size : [...S.items.values()].filter(i => SRC[i.src].topic === t).length;
-  return `<div class="chips" id="chips">${TOPICS.map(t => `<button class="chip ${S.topic === t.id ? "on" : ""}" data-topic="${t.id}">${esc(t.name)}${S.items.size ? ` <b>${count(t.id)}</b>` : ""}</button>`).join("")}</div>`;
+  const inFmt = i => S.format === "all" ? true : i.kind === S.format;
+  const count = t => [...S.items.values()].filter(i => inFmt(i) && (t === "all" || SRC[i.src].topic === t)).length;
+  return `<div class="filters" id="chips"><div class="chips">${TOPICS.map(t => `<button class="chip ${S.topic === t.id ? "on" : ""}" data-topic="${t.id}">${t.id === "all" ? "" : TOPIC_EMOJI[t.id] + " "}${esc(t.name)}${S.items.size ? ` <b>${count(t.id)}</b>` : ""}</button>`).join("")}</div>
+    <div class="fmts">${FORMATS.map(f => `<button class="fmt ${S.format === f.id ? "on" : ""}" data-format="${f.id}">${icon(f.ico)}<span>${f.name}</span></button>`).join("")}</div></div>`;
+}
+function helloHtml() {
+  const hr = new Date().getHours();
+  const g = hr < 5 ? "Still up" : hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+  const day = [...S.items.values()].filter(i => i.date && Date.now() - i.date < 24 * H && !i.dupOf && !isSeen(i));
+  const n = k => day.filter(i => i.kind === k).length;
+  const fresh = S.snapshotAt ? ` · updated ${ago(S.snapshotAt) === "now" ? "just now" : ago(S.snapshotAt) + " ago"}` : "";
+  return `<div class="hello"><b>${g}${OWNER ? ", " + esc(OWNER) : ""} ✨</b><small>${S.items.size ? `New for you today: ${n("article")} articles · ${n("video")} videos · ${n("short")} Shorts${fresh}` : "Fetching your feed…"}</small></div>`;
 }
 function storySources() {
   const have = new Set([...S.items.values()].map(i => i.src));
@@ -852,7 +1111,7 @@ function renderStories() {
   el.innerHTML = list.map(s => `<button class="story ${S.seenStories.has(s.id) ? "seen" : ""}" data-story="${s.id}" title="${esc(s.name)}"><div class="ring"><span>${avatar(s)}</span></div><small>${esc(s.name)}</small></button>`).join("");
   el.scrollLeft = sl;
 }
-const TOPIC_EMOJI = { ai: "🤖", pm: "🧭", tech: "💻", geo: "🌍", sports: "🏆" };
+const TOPIC_EMOJI = { ai: "🤖", pm: "🧭", tech: "💻", geo: "🌍", sports: "🏆", metals: "⛏️", biz: "📊", india: "🇮🇳", fin: "💰" };
 const fmt = n => n >= 1e4 ? (n / 1e3).toFixed(0) + "K" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(n);
 // First sentence as the hook; the rest sits behind "more", like a real caption.
 function hook(text, title) {
@@ -866,27 +1125,31 @@ function hook(text, title) {
 }
 function postHtml(it) {
   const src = SRC[it.src], liked = S.liked.has(it.link), saved = S.saved.has(it.link);
-  const media = it.img
-    ? `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+  const isVid = it.kind === "video";
+  const media = isVid
+    ? `<img src="https://i.ytimg.com/vi/${esc(it.vid)}/hq720.jpg" alt="" loading="lazy" decoding="async"><span class="playbtn">${icon("play")}</span><span class="ytbadge">${icon("play")} YouTube</span>`
+    : it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
     : textCard(it);
   const cov = coverage(it), isNew = it.date && Date.now() - it.date < 3 * H;
-  const sub = cov > 1 ? `<small class="hot">🔥 Trending · on ${cov} sites</small>` : `<small>${esc(src.site)}</small>`;
+  const sub = cov > 1 ? `<small class="hot">🔥 Trending · on ${cov} sites</small>` : `<small>${isVid ? "▶ Video · " : ""}${esc(it.by ? "via " + it.by : src.site)}</small>`;
   const [first, full] = hook(it.text, it.title);
   const social = [];
-  if (it.score) social.push(`▲ ${fmt(it.score)} ${esc(it.scoreLabel)}${it.comments ? ` · ${fmt(it.comments)} comments` : ""}`);
+  if (it.scoreLabel === "views") { if (it.score >= 1000) social.push(`${fmt(it.score)} views`); }
+  else if (it.score) social.push(`▲ ${fmt(it.score)} ${esc(it.scoreLabel)}${it.comments ? ` · ${fmt(it.comments)} comments` : ""}`);
   if (liked) social.push("Liked by you");
   const also = it.also?.length ? `<div class="also"><span>Also on</span>${it.also.slice(0, 6).map(a => `<a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer" title="${esc(SRC[a.src].name)}: ${esc(a.title)}">${avatar(SRC[a.src])}<em>${esc(SRC[a.src].name)}</em></a>`).join("")}</div>` : "";
   return `<article class="post" data-link="${esc(it.link)}">
     <div class="ph">
       <button class="ring" data-story="${src.id}" aria-label="${esc(src.name)} stories"><span>${avatar(src)}</span></button>
       <div class="who"><b>${esc(src.name)}</b> <span class="dot">• ${ago(it.date)}</span>${isNew ? ` <i class="newb">NEW</i>` : ""}${sub}</div>
-      <span class="tag">${TOPIC_EMOJI[src.topic]} ${esc(TOPIC_NAME[src.topic])}</span>
+      <span class="tag">${TOPIC_EMOJI[src.topic]} ${TOPIC_SHORT[src.topic]}</span>
     </div>
-    <div class="media" data-dbl ${it.img ? "" : `style="aspect-ratio:1;background:${cardGrad(it)}"`}>${media}<svg class="bigheart"><use href="#i-heart"/></svg></div>
+    ${isVid ? `<div class="media vid" data-play="${esc(it.vid)}" role="button" aria-label="Play video">${media}</div>`
+      : `<div class="media" data-dbl ${it.img ? "" : `style="aspect-ratio:1;background:${cardGrad(it)}"`}>${media}<svg class="bigheart"><use href="#i-heart"/></svg></div>`}
     <div class="acts ${liked ? "liked" : ""} ${saved ? "saved" : ""}">
       <button data-like aria-label="Like" aria-pressed="${liked}">${icon("heart", "ico-heart")}</button>
       <button data-share aria-label="Share link">${icon("share")}</button>
-      <a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" aria-label="Open article" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center">${icon("read")}</a>
+      <a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" aria-label="${isVid ? "Open on YouTube" : "Open article"}" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center">${icon("read")}</a>
       <span class="grow"></span>
       <button data-save aria-label="Save" aria-pressed="${saved}">${icon("save", "ico-save")}</button>
     </div>
@@ -896,7 +1159,7 @@ function postHtml(it) {
       ${full ? `<button class="more" data-more data-full="${esc(full)}">more</button>` : ""}
     </div>
     ${also}
-    <a class="readlink" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">Read more on ${esc(src.site.replace(/^www\./, ""))} ${icon("read").replace('class="ico ', 'style="width:16px;height:16px" class="ico ')}</a>
+    <a class="readlink" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">${isVid ? "Watch on YouTube" : `Read more on ${esc((it.by || src.site).replace(/^www\./, ""))}`} ${icon("read").replace('class="ico ', 'style="width:16px;height:16px" class="ico ')}</a>
     <div class="when">${esc(agoLong(it.date))}</div>
   </article>`;
 }
@@ -907,17 +1170,17 @@ function textCard(it) {
   return `<div class="textcard v${v} ${size}">
     <div class="tc-top"><span class="tc-emoji">${e}</span><span class="tc-src">${esc(src.name)}</span></div>
     <h3>${v === 2 ? "“" : ""}${esc(it.title)}${v === 2 ? "”" : ""}</h3>
-    <div class="tc-foot"><span>${esc(TOPIC_NAME[src.topic])}</span><span>${esc(ago(it.date))}${it.score ? ` · ▲ ${fmt(it.score)}` : ""}</span></div>
+    <div class="tc-foot"><span>${esc(TOPIC_NAME[src.topic])}</span><span>${esc(ago(it.date))}${it.by ? " · " + esc(it.by) : ""}</span></div>
   </div>`;
 }
 function topHtml() {
   if (!S.top?.length || S.view !== "home") return "";
-  return `<div class="tophead"><b>🔥 Top stories</b><small>biggest in the last 36h</small></div><div class="toprow">${S.top.map(it => {
+  return `<div class="tophead"><b>🔥 Top stories</b><small>biggest stories and videos in the last 36h</small></div><div class="toprow">${S.top.map(it => {
     const src = SRC[it.src], cov = coverage(it);
     return `<button class="topcard" data-top="${esc(it.link)}" style="${it.img ? "" : "background:" + cardGrad(it)}">
       ${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="tc-emoji big">${TOPIC_EMOJI[src.topic]}</span>`}
       <span class="tshade"></span>
-      <span class="tbadge">${cov > 1 ? `🔥 ${cov} sites` : it.score ? `▲ ${fmt(it.score)}` : "NEW"}</span>
+      <span class="tbadge">${cov > 1 ? `🔥 ${cov} sites` : it.kind === "video" ? (it.score >= 1000 ? `▶ ${fmt(it.score)} views` : "▶ NEW") : it.score ? `▲ ${fmt(it.score)}` : "NEW"}</span>
       <span class="ttitle">${esc(it.title)}</span>
       <span class="tsrc">${esc(src.name)} · ${ago(it.date)}</span>
     </button>`;
@@ -926,25 +1189,44 @@ function topHtml() {
 
 function render() {
   if (S.view !== "home") return renderList();
-  S.shown = 0;
+  S.shown = 0; stopInline();
   const v = $("#view");
-  v.innerHTML = storiesShell() + chipsHtml() + topHtml() + `<div class="feed" id="feed"></div><div id="sentinel"></div>`;
+  v.innerHTML = helloHtml() + storiesShell() + chipsHtml() + (S.format === "all" ? topHtml() : "") + `<div class="feed" id="feed"></div><div id="sentinel"></div>`;
   renderStories();
+  if (S.format === "short") {
+    $("#feed").innerHTML = S.shorts.length ? `<div class="sgrid">${S.shorts.map((it, k) => shortCard(it, k, "scard")).join("")}</div>`
+      : `<div class="empty">${icon("bolt")}<h2>No Shorts${S.query ? ` for “${esc(S.query)}”` : " here yet"}</h2><p>Try another topic.</p></div>`;
+    return;
+  }
   if (!S.order.length) {
     $("#feed").innerHTML = S.loading ? "" : `<div class="empty">${icon("search")}<h2>No stories${S.query ? ` for “${esc(S.query)}”` : ""}</h2><p>${S.query ? "Try another word or switch topic." : "Pull down or tap refresh to scrape again."}</p></div>`;
     return;
   }
   appendPage();
   observe();
+  $$(".topcard[data-top]").forEach(c => seenIO.observe(c));
+}
+const shortCard = (it, k, cls) => { const src = SRC[it.src]; return `<button class="${cls}" data-short="${k}" aria-label="Play Short: ${esc(it.title)}">
+  <img src="${esc(it.img)}" alt="" loading="lazy" decoding="async"><span class="tshade"></span>
+  <span class="tbadge">${icon("play")}${it.score >= 1000 ? fmt(it.score) : "NEW"}</span>
+  <span class="ttitle">${esc(it.title)}</span><span class="tsrc">${esc(src.name)} · ${ago(it.date)}</span></button>`; };
+// A row of Shorts after every 8 posts, like Reels in the feed.
+function reelRow(n) {
+  if (S.format !== "all" || S.query) return "";
+  const chunk = S.shorts.slice(n * 8, n * 8 + 8); if (chunk.length < 3) return "";
+  return `<div class="reelwrap"><div class="tophead"><b>⚡ Shorts</b><small>tap to watch · swipe for more</small></div>
+    <div class="toprow reels">${chunk.map((it, k) => shortCard(it, n * 8 + k, "topcard reel")).join("")}</div></div>`;
 }
 function appendPage() {
   const feed = $("#feed"); if (!feed) return;
   const next = S.order.slice(S.shown, S.shown + PAGE);
   feed.insertAdjacentHTML("beforeend", next.map((it, k) => (S.shown + k === S.olderStart && S.olderStart > 0
-    ? `<div class="caughtup"><div class="ring"><span>${icon("pulse")}</span></div><b>You're all caught up</b><small>You've seen everything from the past 7 days</small><div class="olderlab">Older posts</div></div>`
-    : "") + postHtml(it)).join(""));
+    ? `<div class="caughtup"><div class="ring"><span>${icon("pulse")}</span></div><b>You're all caught up</b><small>You've seen everything new from the past 7 days</small><div class="olderlab">Seen before & older posts</div></div>`
+    : "") + postHtml(it) + ((S.shown + k + 1) % 8 === 0 ? reelRow((S.shown + k + 1) / 8 - 1) : "")).join(""));
   S.shown += next.length;
   $$(".media img:not([data-w])", feed).forEach(wireImg);
+  $$(".post:not([data-o])", feed).forEach(p => { p.dataset.o = 1; seenIO.observe(p); });
+  $$(".reel img:not([data-w])", feed).forEach(i => { i.dataset.w = 1; i.onerror = () => i.closest(".reelwrap")?.querySelectorAll(".reel").length > 3 ? i.closest(".reel").remove() : null; });
   if (S.shown >= S.order.length) {
     $("#sentinel").innerHTML = `<div class="endnote"><div class="ring"><span>${icon("pulse")}</span></div><b style="color:var(--text)">You're all caught up</b><br>That's all ${S.order.length} stories${S.topic !== "all" ? " in " + esc(TOPIC_NAME[S.topic]) : ""}.<br><button class="btn" data-act="refresh">Scrape again</button></div>`;
   }
@@ -952,6 +1234,12 @@ function appendPage() {
 function wireImg(img) {
   img.dataset.w = 1;
   const box = img.parentElement, it = S.items.get(box.closest(".post").dataset.link);
+  if (box.classList.contains("vid")) {   // HD thumbnail if the video has one, else the standard one
+    const lo = () => { if (!img.src.includes("hqdefault")) img.src = `https://i.ytimg.com/vi/${it.vid}/hqdefault.jpg`; };
+    img.onload = () => img.naturalWidth <= 120 ? lo() : img.classList.add("ok"); img.onerror = lo;
+    if (img.complete && img.naturalWidth > 120) img.classList.add("ok");
+    return;
+  }
   const ok = () => {
     // Instagram's crop rule: keep the native ratio, clamped between 1.91:1 and 4:5
     const r = img.naturalWidth / img.naturalHeight;
@@ -961,6 +1249,12 @@ function wireImg(img) {
   const fail = () => { if (!it) return; img.remove(); box.style.aspectRatio = "4/5"; box.style.background = cardGrad(it); box.insertAdjacentHTML("afterbegin", textCard(it)); };
   if (img.complete && img.naturalWidth) ok(); else { img.onload = ok; img.onerror = fail; }
 }
+const seenT = new Map();
+const seenIO = new IntersectionObserver(es => es.forEach(e => {
+  const link = e.target.dataset.link || e.target.dataset.top;
+  if (e.isIntersecting) seenT.set(link, setTimeout(() => markSeen(link), 1000));
+  else clearTimeout(seenT.get(link));
+}), { threshold: 0.6 });
 let io;
 function observe() {
   io?.disconnect();
@@ -1002,9 +1296,9 @@ function renderRight() {
     TOPICS.filter(t => t.id !== "all").map(t => `<div class="srcgrp"><h5>${esc(t.name)}</h5>${SOURCES.filter(s => s.topic === t.id).map(s => {
       const x = st(s.id);
       const lab = x.state === "ok" ? `${x.count} · ${x.via}` : x.state === "err" ? "unreachable" : x.state === "loading" ? "loading…" : "";
-      return `<button class="srcrow" data-story="${s.id}" style="width:100%;text-align:left">${avatar(s)}<span>${esc(s.name)}</span><em class="${x.state === "err" ? "err" : ""}">${lab}</em></button>`;
+      return `<button class="srcrow" data-story="${s.id}" style="width:100%;text-align:left">${avatar(s)}<span>${s.kind === "yt" ? "▶ " : ""}${esc(s.name)}</span><em class="${x.state === "err" ? "err" : ""}">${lab}</em></button>`;
     }).join("")}</div>`).join("") +
-    `<div class="foot">Scraped live in your browser on every refresh${S.snapshotAt ? `, on top of a server snapshot from ${ago(S.snapshotAt)} ago` : ""}. No AI, no accounts. Every link opens the original article.</div>`;
+    `<div class="foot">${OWNER ? `Curated for ${esc(OWNER)}: ` : ""}${SOURCES.filter(s => s.kind !== "yt").length} blogs and ${SOURCES.filter(s => s.kind === "yt").length} YouTube channels (▶). Refreshed on every pull${S.snapshotAt ? `, on top of a server snapshot from ${ago(S.snapshotAt)} ago` : ""}. No AI, no accounts. Every link opens the original article or video.</div>`;
 }
 
 /* ================= actions ================= */
@@ -1057,8 +1351,49 @@ function setTopic(t) {
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   $$('meta[name="theme-color"]').forEach(m => m.setAttribute("content", t === "dark" ? "#000000" : "#ffffff"));
-  LS.setItem("pulse_theme", t);
+  LS.setItem(APP + "_theme", t);
 }
+
+/* ================= video player (inline) ================= */
+const embed = (vid, extra = "") => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?autoplay=1&playsinline=1&rel=0&modestbranding=1${extra}`;
+let playing = null;
+function stopInline() { if (playing?.isConnected) { playing.innerHTML = playing.dataset.orig; playing.classList.remove("on"); $$("img", playing).forEach(i => i.classList.add("ok")); } playing = null; }
+function playInline(box) {
+  if (playing === box) return;
+  stopInline();
+  box.dataset.orig = box.innerHTML; box.classList.add("on");
+  const it = S.items.get(box.closest(".post").dataset.link);
+  box.innerHTML = `<iframe src="${embed(box.dataset.play)}" title="${esc(it?.title || "Video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  playing = box;
+}
+
+/* ================= Shorts viewer ================= */
+const SH = { list: [], i: 0 };
+function openShorts(i) {
+  stopInline();
+  SH.list = S.shorts.slice(); SH.i = i;
+  $("#shv").classList.add("on"); document.body.style.overflow = "hidden";
+  showShort();
+}
+function showShort() {
+  const it = SH.list[SH.i]; if (!it) return closeShorts();
+  markSeen(it.link);
+  const src = SRC[it.src], liked = S.liked.has(it.link), saved = S.saved.has(it.link);
+  $("#shbox").innerHTML = `
+    <div class="shframe"><iframe src="${embed(it.vid, `&loop=1&playlist=${encodeURIComponent(it.vid)}`)}" title="${esc(it.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <div class="shtop"><button data-sh="close" aria-label="Close">${icon("close")}</button><b>Shorts</b><small>${SH.i + 1} / ${SH.list.length}</small></div>
+    <div class="shrail">
+      <button data-sh="like" class="${liked ? "liked" : ""}" aria-label="Like">${icon("heart", "ico-heart")}<small>Like</small></button>
+      <button data-sh="save" class="${saved ? "saved" : ""}" aria-label="Save">${icon("save", "ico-save")}<small>Save</small></button>
+      <button data-sh="share" aria-label="Share link">${icon("share")}<small>Share</small></button>
+      <a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" aria-label="Open on YouTube">${icon("read")}<small>YouTube</small></a>
+    </div>
+    <div class="shcap"><div class="shwho">${avatar(src)}<b>${esc(src.name)}</b><small>${ago(it.date)}${it.score >= 1000 ? ` · ${fmt(it.score)} views` : ""}</small></div>
+      <p>${esc(it.title)}</p>
+      <div class="shnav"><button data-sh="prev" ${SH.i ? "" : "disabled"}>${icon("up")} Previous</button><button data-sh="next">Next ${icon("down")}</button></div></div>`;
+}
+function closeShorts() { $("#shv").classList.remove("on"); $("#shbox").innerHTML = ""; document.body.style.overflow = ""; }
+function stepShort(d) { const n = SH.i + d; if (n < 0) return; if (n >= SH.list.length) return closeShorts(); SH.i = n; showShort(); }
 
 /* ================= story viewer ================= */
 const SV = { list: [], srcIdx: 0, idx: 0, timer: 0, start: 0, paused: false, elapsed: 0 };
@@ -1084,7 +1419,7 @@ function showStory() {
       <button data-sv="close" aria-label="Close">${icon("close")}</button></div>
     <div class="tapl" data-sv="prev"></div><div class="tapr" data-sv="next"></div>
     <div class="svcap"><h3>${esc(it.title)}</h3>${it.text && it.text !== it.title ? `<p>${esc(it.text)}</p>` : ""}
-      <div class="go"><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" data-sv="open">Read article ${icon("read")}</a>
+      <div class="go"><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" data-sv="open">${it.vid ? "Watch on YouTube" : "Read article"} ${icon("read")}</a>
       <button data-sv="share" aria-label="Share link">${icon("share")}</button>
       <button data-sv="save" aria-label="Save" class="${S.saved.has(it.link) ? "saved" : ""}">${icon("save", "ico-save")}</button></div></div>`;
   SV.cur = it; SV.elapsed = 0; SV.paused = false; SV.start = performance.now();
@@ -1110,7 +1445,7 @@ function closeStory() { cancelAnimationFrame(SV.timer); $("#sv").classList.remov
 /* ================= events ================= */
 let lastTap = 0, lastTapEl = null;
 document.addEventListener("click", e => {
-  const t = e.target.closest("button,a,[data-dbl],[data-sv]"); if (!t) return;
+  const t = e.target.closest("button,a,[data-dbl],[data-sv],[data-play]"); if (!t) return;
   const post = t.closest(".post,.rowi"), link = post?.dataset.link;
   if (t.matches("[data-sv]")) {
     const a = t.dataset.sv;
@@ -1123,6 +1458,18 @@ document.addEventListener("click", e => {
     if (a === "save") { toggleSave(SV.cur.link); t.classList.toggle("saved", S.saved.has(SV.cur.link)); return; }
     if (a === "open") { SV.paused = true; return; }
   }
+  if (t.matches("[data-sh]")) {
+    const a = t.dataset.sh, it = SH.list[SH.i];
+    if (a === "close") return closeShorts();
+    if (a === "next") return stepShort(1);
+    if (a === "prev") return stepShort(-1);
+    if (a === "like") { toggleLike(it.link); return t.classList.toggle("liked", S.liked.has(it.link)); }
+    if (a === "save") { toggleSave(it.link); return t.classList.toggle("saved", S.saved.has(it.link)); }
+    if (a === "share") return share(it.link);
+  }
+  if (t.dataset.short) return openShorts(+t.dataset.short);
+  if (t.dataset.play) return playInline(t);
+  if (t.dataset.format) { S.format = t.dataset.format; return setTopic(S.topic); }
   if (t.dataset.story) { e.preventDefault(); return openStory(t.dataset.story); }
   if (t.dataset.topic) return setTopic(t.dataset.topic);
   if (t.dataset.view) return setView(t.dataset.view);
@@ -1132,6 +1479,8 @@ document.addEventListener("click", e => {
   if (t.hasAttribute("data-share")) return share(link);
   if (t.hasAttribute("data-remove")) { (S.view === "saved" ? S.saved : S.liked).delete(link); persist(); updateCounts(); if (S.view === "liked") toggleLike(link, false); return renderList(); }
   if (t.hasAttribute("data-more")) { const cap = t.closest(".cap"); let ex = cap.querySelector(".ex"); if (!ex) { ex = document.createElement("div"); ex.className = "ex"; t.before(ex); } ex.textContent = t.dataset.full; t.remove(); return; }
+  if (t.dataset.top) markSeen(t.dataset.top);
+  if (t.matches(".readlink,.also a") || t.closest(".acts a")) markSeen(link);
   if (t.dataset.top) {
     const k = S.order.findIndex(i => i.link === t.dataset.top);
     if (k >= 0) { const [it] = S.order.splice(k, 1); S.order.unshift(it); if (k >= S.olderStart) S.olderStart++; }
@@ -1150,7 +1499,7 @@ document.addEventListener("click", e => {
   }
   const act = t.dataset.act;
   if (act === "install") { if (deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; showInstall(false); }); } return; }
-  if (act === "iosclose") { $("#iosbar").hidden = true; LS.setItem("pulse_ios_tip", "1"); return; }
+  if (act === "iosclose") { $("#iosbar").hidden = true; LS.setItem(APP + "_ios_tip", "1"); return; }
   if (act === "refresh") { if (S.view !== "home") setView("home"); scrollTo({ top: 0 }); hideNewPill(); return refresh(); }
   if (act === "theme") return applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   if (act === "search") {
@@ -1174,6 +1523,12 @@ $$("[data-search]").forEach(inp => inp.addEventListener("input", () => {
 }));
 
 document.addEventListener("keydown", e => {
+  if ($("#shv").classList.contains("on")) {
+    if (e.key === "Escape") closeShorts();
+    else if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); stepShort(1); }
+    else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); stepShort(-1); }
+    return;
+  }
   if (!$("#sv").classList.contains("on")) return;
   if (e.key === "Escape") closeStory();
   else if (e.key === "ArrowRight") nextStory();
@@ -1191,33 +1546,44 @@ $("#sv").addEventListener("touchend", e => {
   if (dy > 90 && Math.abs(dx) < 60) closeStory();
   else if (Math.abs(dx) > 70 && Math.abs(dy) < 60) dx < 0 ? nextSrc() : prevSrc();
 }, { passive: true });
-document.addEventListener("visibilitychange", () => { SV.paused = document.hidden; });
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  SV.paused = document.hidden;
+  if (document.hidden) hiddenAt = Date.now();
+  else if (hiddenAt && Date.now() - hiddenAt > 5 * 6e4) refresh(false);   // back after 5+ min: fetch what's new
+});
+// Shorts: swipe up / down on the caption area (the video itself belongs to YouTube's player)
+let shy = 0;
+$("#shv").addEventListener("touchstart", e => { shy = e.touches[0].clientY; }, { passive: true });
+$("#shv").addEventListener("touchend", e => { const dy = e.changedTouches[0].clientY - shy; if (Math.abs(dy) > 60) stepShort(dy < 0 ? 1 : -1); }, { passive: true });
+$("#shv").addEventListener("wheel", e => { if (Math.abs(e.deltaY) < 30 || SH.wheel) return; SH.wheel = 1; setTimeout(() => SH.wheel = 0, 600); stepShort(e.deltaY > 0 ? 1 : -1); }, { passive: true });
 
 // pull to refresh (touch devices)
 let py = null, pd = 0;
-addEventListener("touchstart", e => { py = scrollY <= 0 && S.view === "home" && !$("#sv").classList.contains("on") ? e.touches[0].clientY : null; pd = 0; }, { passive: true });
+addEventListener("touchstart", e => { py = scrollY <= 0 && S.view === "home" && !$("#sv").classList.contains("on") && !$("#shv").classList.contains("on") ? e.touches[0].clientY : null; pd = 0; }, { passive: true });
 addEventListener("touchmove", e => { if (py == null) return; pd = Math.max(0, e.touches[0].clientY - py); $("#ptr").style.height = Math.min(70, pd / 2.2) + "px"; $("#ptr .ico").style.transform = `rotate(${pd * 2}deg)`; }, { passive: true });
 addEventListener("touchend", () => { if (py == null) return; const go = pd > 120; $("#ptr").style.height = "0"; py = null; if (go) refresh(); });
 
 addEventListener("scroll", () => { if (scrollY < 200) hideNewPill(); else if (S.pending) showNewPill(); }, { passive: true });
 addEventListener("resize", () => renderRight());
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => { if (!LS.getItem("pulse_theme")) document.documentElement.dataset.theme = e.matches ? "dark" : "light"; });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => { if (!LS.getItem(APP + "_theme")) document.documentElement.dataset.theme = e.matches ? "dark" : "light"; });
 
 /* ================= install (PWA) ================= */
 let deferredInstall = null;
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const showInstall = on => $$('[data-act="install"]').forEach(b => b.hidden = !on);
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; showInstall(true); });
-addEventListener("appinstalled", () => { showInstall(false); toast("Pulse installed — open it from your home screen"); });
+addEventListener("appinstalled", () => { showInstall(false); toast("Installed — open Pulse from your home screen"); });
 if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-if (isIOS && !standalone && !LS.getItem("pulse_ios_tip")) setTimeout(() => { $("#iosbar").hidden = false; }, 4000);
+if (isIOS && !standalone && !LS.getItem(APP + "_ios_tip")) setTimeout(() => { $("#iosbar").hidden = false; }, 4000);
 
 /* ================= boot ================= */
 { const p = new URLSearchParams(location.search);
   if (TOPIC_NAME[p.get("topic")]) S.topic = p.get("topic");
-  if (["saved", "liked"].includes(p.get("view"))) S.view = p.get("view"); }
-{ const t = LS.getItem("pulse_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  if (["saved", "liked"].includes(p.get("view"))) S.view = p.get("view");
+  if (FORMATS.some(f => f.id === p.get("format"))) S.format = p.get("format"); }
+{ const t = LS.getItem(APP + "_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   document.documentElement.dataset.theme = t; $$('meta[name="theme-color"]').forEach(m => m.setAttribute("content", t === "dark" ? "#000000" : "#ffffff")); }
 updateCounts();
 renderRight();

@@ -1,73 +1,79 @@
 # Pulse
 
-An Instagram-style feed of the latest stories from 50 free sources across five topics: AI, Product, Tech, Geopolitics and Sports. It runs in the browser with no AI calls, no accounts and no build step. Every post links to the original article.
+An Instagram-style feed that mixes articles, videos and Shorts from 90 blogs and 90 YouTube channels across nine topics:
 
-## Files
+- 🤖 AI
+- 🧭 Product
+- 💻 Tech
+- 🌍 Geopolitics
+- 🏆 Sports
+- ⛏️ Metals & Mining
+- 📊 Business Cases
+- 🇮🇳 Indian Politics
+- 💰 Finance
 
-| File | What it does |
-|---|---|
-| `index.html` | The whole app. The source list lives in its `<script id="sources">` block. |
-| `scrape.py` | Snapshot scraper (Python standard library only). Reads the source list from `index.html` and writes `feed.json`. |
-| `feed.json` | The latest snapshot. Loads instantly; the live scrape is then merged on top. |
-| `worker.js` | Optional Cloudflare Worker proxy that lets every source scrape live. |
-| `manifest.webmanifest`, `sw.js`, `icons/` | Make it an installable app (PWA) that opens instantly and works offline from the last snapshot. |
-| `.github/workflows/scrape.yml` | Runs `scrape.py` every 30 minutes and commits `feed.json`. |
+There are no AI calls, no accounts and no build step. Every post opens the original article or video.
 
 ## Install it on your phone
 
 - **iPhone (Safari):** open the site, tap **Share**, then **Add to Home Screen**.
 - **Android (Chrome):** tap **Install** in the top bar, or use ⋮ → **Install app**.
 
-It then opens full screen from its own icon. Long-press the icon for shortcuts to AI, Sports and Saved.
+Once installed it opens full screen from its own icon. Long-press the icon for shortcuts to AI, Shorts, Sports and Saved.
 
-## What makes the feed rank the way it does
+## What's in the feed
 
-- **Fresh first:** the last 48 hours, then the rest of the week. Anything older sits below a "You're all caught up" divider.
-- **For you** rotates through the five topics, so weekly AI and product reads aren't buried under breaking news.
-- **Trending:** when 2 or more outlets cover the same story, the posts merge into one, with a 🔥 badge and "Also on" links to every version. The biggest stories appear in the **Top stories** row.
-- **Social proof:** Hacker News points and Hugging Face upvotes are shown like a like count.
-- **Images:** when a feed has no picture, the scraper takes the article's own preview image (`og:image`). It also upgrades tiny thumbnails and drops logos and tracking pixels.
+- **Articles:** posts with the article's own picture. When an article has no picture, it gets a styled text card.
+- **Videos:** tap the thumbnail and the video plays right in the feed. View counts appear where Instagram shows likes.
+- **Shorts:** a row of Shorts appears after every 8 posts. Tap one to open a full-screen player. Swipe up or tap **Next** to move on; Like, Save and Share sit on the side. The **Shorts** filter shows them all as a grid.
+- **Filters:** the topic chips, plus **Everything / Articles / Videos / Shorts**.
+- **For you** takes turns between topics and between articles and videos, so no single topic or format takes over.
+- **Trending:** when several sources cover the same story, their posts merge into one post. It gets a 🔥 badge and "Also on" links to each version.
+- **Points and upvotes:** Hacker News points and Hugging Face upvotes appear where Instagram shows likes.
+- **Top stories:** a row of the biggest stories and videos from the last 36 hours.
+- **New to you first:** the app remembers, on this device and for 7 days, which posts you have scrolled past. Each refresh starts with posts you haven't seen, newest first. Posts you've seen, and anything older than a week, sit below a "You're all caught up" divider.
+- **Refreshing:** pull down or tap refresh to fetch what's new. Reopening the app after 5 minutes or more refreshes it automatically.
+
+## Sources
+
+The full list is in `index.html`, inside the `<script id="sources">` block. Each topic has 10 blogs and 10 YouTube channels.
+
+The Metals & Mining topic includes three Google News searches, for zinc market news, lead market news and LME base metals. Their posts link through Google News to the original publisher, whose name appears as "via …".
+
+To add a blog, add `{"id", "name", "topic", "site", "url"}`. The topic must be one of `ai`, `pm`, `tech`, `geo`, `sports`, `metals`, `biz`, `india` or `fin`.
+
+To add a YouTube channel, use `"kind":"yt"` and the channel feed URL: `https://www.youtube.com/feeds/videos.xml?channel_id=UC…`. The `av` field is optional and holds the channel picture.
+
+Run `python3 scrape.py` to check that a new source parses.
 
 ## How the scraping works
 
-Every time you refresh, the page:
+A GitHub Action runs `scrape.py` every 15 minutes and commits a fresh `feed.json`, and the page loads that snapshot instantly.
 
-1. Loads `feed.json`, so you see stories immediately.
-2. Scrapes all 50 sources live from your browser. For each source it tries your own proxy if you set one, then a direct fetch (about 10 feeds allow this), then [rss2json](https://rss2json.com), then a raw proxy. Relays that start refusing are skipped for the rest of that refresh, and a refresh never waits more than 25 seconds.
-3. Shows a "New posts" pill if new stories arrive while you're scrolling.
+GitHub's own timer is unreliable on new repos and can skip hours. To get around that, each run keeps scraping every 15 minutes for about 5.5 hours and then starts the next run itself. A backup timer restarts the chain if it ever stops. Runs on public repos are free.
 
-Without your own proxy, only some sources come live on each refresh. That's because rss2json's free tier rate-limits bursts, so the rest come from the snapshot (at most 30 minutes old).
+On refresh, the page then tries to scrape every source live from your browser and merges whatever arrives on top of the snapshot. YouTube and most news sites block direct browser requests, so a live refresh mostly comes from a free relay, which limits how many requests it accepts. The snapshot is what keeps the feed full.
 
-## Optional: live scraping of every source (free, about 2 minutes)
+For fully live scraping, use the free Cloudflare Worker in `worker.js`:
 
-1. Sign up at dash.cloudflare.com (the free plan allows 100k requests a day).
-2. Go to **Workers & Pages → Create → Worker**, give it a name such as `pulse-proxy`, and click **Deploy**.
-3. Click **Edit code**, paste in the contents of `worker.js`, and click **Deploy**.
-4. In `index.html`, set `const PROXY = "https://pulse-proxy.<your-subdomain>.workers.dev/?url=";`, then commit and push.
+1. In the Cloudflare dashboard, go to **Workers & Pages → Create → Worker**.
+2. Paste in `worker.js` and deploy it.
+3. In `index.html`, set `const PROXY = "https://<worker>.workers.dev/?url=";`.
 
-Every refresh then scrapes all 50 feeds live, with 8 running at once and each one cached at the edge for 5 minutes. The worker only proxies the feed hosts listed in it, so nobody else can use it as an open proxy.
+The Worker only relays the feed hosts it lists.
 
-## Put it on GitHub Pages
+## Files
 
-```bash
-cd ~/Desktop/pulse_feed
-git init && git add . && git commit -m "Pulse feed"
-git branch -M main
-git remote add origin https://github.com/<you>/pulse.git
-git push -u origin main
-```
-
-Then, in the repository on GitHub:
-
-- **Settings → Pages:** set the source to *Deploy from a branch*, branch `main`, folder `/ (root)`.
-- **Settings → Actions → General → Workflow permissions:** choose *Read and write*, so the Action can commit `feed.json`.
-- **Actions tab:** run "Refresh feed snapshot" once by hand.
-
-## Add or remove a source
-
-Edit the JSON block in `index.html`: `{"id", "name", "topic": ai|pm|tech|geo|sports, "site", "url"}`. Run `python3 scrape.py` locally to check that it parses.
+| File | What it does |
+|---|---|
+| `index.html` | The whole app, including the source list |
+| `scrape.py` | The snapshot scraper. It uses only the Python standard library. |
+| `feed.json` | The latest snapshot |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Make the site installable and let it work offline from the last snapshot |
+| `.github/workflows/scrape.yml` | The scheduled scrape |
+| `worker.js` | An optional live proxy |
 
 ## Notes
 
-- Likes and saves use `sessionStorage`. They survive a page reload but clear when you close the tab.
-- Lenny's Newsletter and Product Growth are partly paywalled, so paid posts show only a preview, and the article link opens their page.
+- Likes and saves are kept for the browser session only: they clear when the tab closes. In the installed app, they clear when you close the app.
+- Some channels don't allow their videos to be played outside YouTube. For those, use **Watch on YouTube**.

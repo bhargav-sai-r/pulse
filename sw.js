@@ -1,7 +1,8 @@
 // Pulse service worker: makes the app installable and opens instantly, even offline.
 // Network-first for the page and feed.json (so you always get the newest when online),
 // cache-first for icons. Third-party feeds and images are never cached here.
-const VERSION = "pulse-v2";
+const PREFIX = "pulse-";
+const VERSION = PREFIX + "v3-1";   // only our own caches are ever deleted: other apps on this github.io origin keep theirs
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png", "icons/icon.svg"];
 
 self.addEventListener("install", e => {
@@ -10,7 +11,7 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

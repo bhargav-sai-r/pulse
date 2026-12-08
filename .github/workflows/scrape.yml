@@ -1,35 +1,48 @@
 name: Refresh feed snapshot
 
+# GitHub's timer ("schedule") is unreliable on new repos and can skip hours, so each run keeps
+# scraping every 15 minutes for ~5.5 hours and then starts the next run itself. The schedule
+# below is only a backup that restarts the chain if it ever stops.
 on:
   schedule:
-    - cron: "*/30 * * * *"   # every 30 minutes (GitHub may delay scheduled runs a little)
-  workflow_dispatch:          # lets you run it by hand from the Actions tab
-  push:
-    paths: ["index.html", "scrape.py"]
+    - cron: "7 */2 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: scrape
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   scrape:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Scrape all sources
-        run: python scrape.py
-      - name: Commit feed.json if it changed
+      - name: Scrape every 15 minutes
         run: |
           git config user.name "pulse-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add feed.json
-          git diff --cached --quiet && echo "No change" && exit 0
-          git commit -m "Refresh feed snapshot"
-          git pull --rebase --autostash
-          git push
+          end=$(( $(date +%s) + 330*60 - 20*60 ))
+          while :; do
+            git pull -q --rebase -X theirs origin main || git rebase --abort || true   # pick up source-list edits
+            python scrape.py || true
+            git add feed.json
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Refresh feed snapshot"
+              for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && break; sleep 5; done
+            fi
+            [ "$(date +%s)" -ge "$end" ] && break
+            sleep 900
+          done
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run scrape.yml --ref main -R "$GITHUB_REPOSITORY"

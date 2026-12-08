@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Snapshot scraper for Pulse.
+"""Snapshot scraper for Pulse (blogs + YouTube videos and Shorts).
 
 Reads the source list embedded in index.html (<script id="sources">), fetches every
 feed, and writes feed.json next to it. Stdlib only, so it runs on a bare GitHub
@@ -23,8 +23,9 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
-PER_SOURCE = 15
+PER_SOURCE = 12
 UA = "Mozilla/5.0 (compatible; PulseFeed/1.0; +https://github.com)"
+YT_ID = re.compile(r"(?:v=|/shorts/|youtu\.be/)([\w-]{11})")
 
 
 def load_sources():
@@ -128,20 +129,65 @@ def parse_feed(raw, src):
 
 
 def parse_hf(raw, src):
+    """Hugging Face daily papers (JSON API)."""
     out = []
-    for p in json.loads(raw)[:PER_SOURCE]:
-        paper = p.get("paper", {})
+    for x in json.loads(raw)[:PER_SOURCE]:
+        paper = x.get("paper", {})
         out.append({
-            "src": src["id"],
-            "title": p.get("title") or paper.get("title", ""),
-            "link": "https://huggingface.co/papers/" + paper.get("id", ""),
-            "date": p.get("publishedAt", ""),
-            "img": p.get("thumbnail", ""),
-            "text": (p.get("summary") or paper.get("summary", ""))[:500],
-            "score": int(paper.get("upvotes") or 0),
-            "scoreLabel": "upvotes",
+            "src": src["id"], "title": x.get("title") or paper.get("title", ""),
+            "link": "https://huggingface.co/papers/" + paper.get("id", ""), "date": x.get("publishedAt", ""),
+            "img": x.get("thumbnail", ""), "text": (x.get("summary") or paper.get("summary", ""))[:500],
+            "score": int(paper.get("upvotes") or 0), "scoreLabel": "upvotes",
         })
     return out
+
+
+def parse_yt(raw, src):
+    """YouTube channel feed: videos and Shorts, with view counts. Shorts link to /shorts/<id>."""
+    root = ET.fromstring(raw)
+    out = []
+    for n in [e for e in root.iter() if local(e.tag) == "entry"][:PER_SOURCE]:
+        f = {"title": "", "link": "", "date": "", "vid": "", "desc": "", "views": 0}
+        for c in n.iter():
+            t = local(c.tag)
+            if t == "videoid":
+                f["vid"] = (c.text or "").strip()
+            elif t == "title" and not f["title"]:
+                f["title"] = (c.text or "").strip()
+            elif t == "link" and c.get("href") and not f["link"]:
+                f["link"] = c.get("href")
+            elif t == "published":
+                f["date"] = c.text or ""
+            elif t == "description":
+                f["desc"] = c.text or ""
+            elif t == "statistics":
+                f["views"] = int(c.get("views") or 0)
+        if not f["vid"] or not f["title"]:
+            continue
+        out.append(yt_item(src, f["title"], f["link"], f["vid"], parse_date(f["date"]) or "", f["desc"], f["views"]))
+    return out
+
+
+def yt_item(src, title, link, vid, date, desc, views=0):
+    short = "/shorts/" in (link or "")
+    return {
+        "src": src["id"], "title": strip_html(title), "date": date,
+        "link": f"https://www.youtube.com/shorts/{vid}" if short else f"https://www.youtube.com/watch?v={vid}",
+        "kind": "short" if short else "video", "vid": vid,
+        "img": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+        "text": strip_html(desc)[:3000],
+        **({"score": views, "scoreLabel": "views"} if views else {}),
+    }
+
+
+def tidy_google_news(items):
+    """Google News titles end in ' - Publisher'; keep the publisher as a byline instead."""
+    for i in items:
+        m = re.match(r"^(.*\S)\s+-\s+([^-]{2,60})$", i["title"])
+        if m:
+            i["title"], i["by"] = m.group(1), m.group(2).strip()
+        i["text"] = ""
+    return items
 
 
 R2J_LOCK = threading.Lock()
@@ -186,9 +232,14 @@ def scrape(src):
                 if src.get("type") == "hf":
                     break
                 items = via_rss2json(src)
+                if src.get("kind") == "yt":
+                    items = [yt_item(src, i["title"], i["link"], m.group(1), i["date"], i["text"])
+                             for i in items if (m := YT_ID.search(i["link"]))]
             else:
                 raw = get(src["url"], ua=None if attempt == "direct" else "Mozilla/5.0")
-                items = parse_hf(raw, src) if src.get("type") == "hf" else parse_feed(raw, src)
+                items = parse_yt(raw, src) if src.get("kind") == "yt" else parse_hf(raw, src) if src.get("type") == "hf" else parse_feed(raw, src)
+            if "news.google.com" in src["url"]:
+                items = tidy_google_news(items)
             if items:
                 return src["id"], items, None, attempt
             raise ValueError("no items")
@@ -249,16 +300,16 @@ def drop_brand_images(items):
 
 
 def enrich(items, prev_items):
-    # Hacker News: lift points/comments out of the boilerplate description
     for i in items:
-        m = re.search(r"Points:\s*(\d+)", i.get("text", ""))
+        m = re.search(r"Points:\s*(\d+)", i.get("text", ""))   # Hacker News: points / comments live in the description
         if m:
             i["score"], i["scoreLabel"] = int(m.group(1)), "points"
             c = re.search(r"# Comments:\s*(\d+)", i["text"])
             if c:
                 i["comments"] = int(c.group(1))
-            i["text"] = re.sub(r"Article URL:.*?(Points:\s*\d+)?\s*(# Comments:\s*\d+)?\s*$", "", i["text"]).strip()
-        i["img"] = clean_img(i.get("img", ""))
+            i["text"] = re.sub(r"Article URL:.*$", "", i["text"], flags=re.S).strip()
+        if i.get("kind") not in ("video", "short"):
+            i["img"] = clean_img(i.get("img", ""))
     drop_brand_images(items)
     # Fill missing images from each article's own preview image (og:image). Reuse last run's finds.
     cache = {p["link"]: p["img"] for p in prev_items if p.get("img") and p.get("ogimg")}
@@ -270,7 +321,7 @@ def enrich(items, prev_items):
         except Exception:
             return True
 
-    todo = [i for i in items if not i["img"] and fresh(i)]
+    todo = [i for i in items if not i["img"] and fresh(i) and "news.google.com" not in i["link"]]
     for i in todo:
         if i["link"] in cache:
             i["img"], i["ogimg"] = cache[i["link"]], True
@@ -282,7 +333,7 @@ def enrich(items, prev_items):
                 i["img"], i["ogimg"] = img, True
     drop_brand_images(items)
     for i in items:
-        i["text"] = i.get("text", "")[:500]
+        i["text"] = i.get("text", "")[:400]
     have = sum(1 for i in items if i["img"])
     print(f"images: {have}/{len(items)} ({have * 100 // max(1, len(items))}%), og:image looked up for {len(todo)}")
 
