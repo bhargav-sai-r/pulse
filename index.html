@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="A scrollable feed of the latest stories from 60 free sources across AI, product, tech, geopolitics and sports.">
+<title>Pulse</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23feda75'/%3E%3Cstop offset='.35' stop-color='%23fa7e1e'/%3E%3Cstop offset='.6' stop-color='%23d62976'/%3E%3Cstop offset='.8' stop-color='%23962fbf'/%3E%3Cstop offset='1' stop-color='%234f5bd5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M10 34h10l6-14 9 26 6-16 3 4h10' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --bg2:#fafafa; --card:#ffffff; --text:#000000; --text2:#737373; --line:#dbdbdb; --line2:#efefef;
+  --blue:#0095f6; --blue-h:#1877f2; --red:#ff3040; --chip:#efefef; --chip-on:#000; --chip-on-t:#fff;
+  --skel:#efefef; --overlay:rgba(0,0,0,.65);
+  --grad:linear-gradient(45deg,#feda75 0%,#fa7e1e 25%,#d62976 50%,#962fbf 75%,#4f5bd5 100%);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --feed-w:470px; --top-h:56px; --nav-h:52px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+html[data-theme="dark"]{
+  --bg:#000; --bg2:#000; --card:#000; --text:#f5f5f5; --text2:#a8a8a8; --line:#262626; --line2:#1c1c1c;
+  --chip:#262626; --chip-on:#f5f5f5; --chip-on-t:#000; --skel:#1c1c1c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:18px}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+.ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logo{font-family:"Grand Hotel",cursive;font-size:30px;line-height:1;letter-spacing:.3px;user-select:none;padding-top:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- shell ---------- */
+.app{display:flex;justify-content:center;min-height:100vh}
+.side{display:none}
+.wrap{flex:1 1 auto;min-width:0;width:100%;display:flex;justify-content:center}
+.main{width:100%;max-width:var(--feed-w);min-width:0;padding-bottom:calc(var(--nav-h) + var(--safe-b) + 8px)}
+.right{display:none}
+
+.topbar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);
+  height:calc(var(--top-h) + var(--safe-t));padding:var(--safe-t) 16px 0;display:flex;align-items:center;justify-content:space-between}
+.topbar .tacts{display:flex;gap:20px;align-items:center}
+.searchbar{display:none;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:calc(var(--top-h) + var(--safe-t));z-index:29}
+.searchbar.on{display:block}
+.searchbar input,.side-search input{width:100%;height:36px;border-radius:8px;border:0;background:var(--chip);color:var(--text);padding:0 14px;font:inherit;font-size:15px;outline:none}
+
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);
+  height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);display:flex;justify-content:space-around;align-items:center}
+.bottomnav button{flex:1;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.badge{position:absolute;top:8px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;padding:0 4px}
+.badge:empty{display:none}
+
+/* ---------- progress ---------- */
+.progress{height:2px;background:transparent;position:sticky;top:calc(var(--top-h) + var(--safe-t));z-index:28;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+.progress.done i{opacity:0;transition:opacity .6s .4s}
+.ptr{height:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;color:var(--text2);transition:height .2s}
+.ptr .ico{width:22px;height:22px;margin-bottom:8px}
+.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- stories ---------- */
+.stories{display:flex;gap:14px;overflow-x:auto;padding:12px 12px 10px;scrollbar-width:none;border-bottom:1px solid var(--line2)}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:0 0 auto;width:68px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ring{width:66px;height:66px;border-radius:50%;padding:2.5px;background:var(--grad);display:flex}
+.story.seen .ring{background:var(--line)}
+.ring>span{flex:1;border-radius:50%;background:var(--bg);padding:2.5px;display:flex}
+.av{width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:20px;position:relative}
+.av img{width:100%;height:100%;object-fit:cover;background:#fff;position:absolute;inset:0}
+.story small{font-size:12px;line-height:14px;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.story.skel .ring{background:var(--skel)} .story.skel small{width:48px;height:10px;background:var(--skel);border-radius:4px}
+
+/* ---------- topic chips ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none;position:sticky;top:calc(var(--top-h) + var(--safe-t));z-index:20;background:var(--bg)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:32px;padding:0 14px;border-radius:8px;background:var(--chip);font-weight:600;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.chip.on{background:var(--chip-on);color:var(--chip-on-t)}
+.chip b{font-weight:400;opacity:.6;font-size:12px}
+
+/* ---------- posts ---------- */
+.feed{min-height:60vh}
+.post{background:var(--card);border-bottom:1px solid var(--line2);padding-bottom:12px;margin-bottom:4px;content-visibility:auto;contain-intrinsic-size:auto 640px}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ph .ring{width:38px;height:38px;padding:2px}
+.ph .ring>span{padding:2px}
+.ph .av{font-size:13px}
+.ph .who{flex:1;min-width:0;line-height:17px}
+.ph .who b{font-weight:600}
+.ph .who .dot{color:var(--text2)}
+.ph .who small{display:block;font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--chip);color:var(--text2);white-space:nowrap}
+.media{position:relative;width:100%;aspect-ratio:16/9;background:var(--skel);overflow:hidden;user-select:none;-webkit-user-select:none;cursor:pointer}
+.media img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s}
+.media img.ok{opacity:1}
+.textcard{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:28px 26px;color:#fff;gap:14px}
+.textcard h3{margin:0;font-size:clamp(20px,5.4vw,27px);line-height:1.2;font-weight:700;letter-spacing:-.2px;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 12px rgba(0,0,0,.15)}
+.textcard span{font-size:13px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:1px}
+.bigheart{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;fill:#fff;stroke:none;opacity:0;transform:scale(0);pointer-events:none;filter:drop-shadow(0 4px 18px rgba(0,0,0,.35))}
+.bigheart.pop{animation:pop .9s ease forwards}
+@keyframes pop{0%{opacity:0;transform:scale(0)}15%{opacity:1;transform:scale(1.2)}30%{transform:scale(.95)}45%,80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(0)}}
+.acts{display:flex;align-items:center;padding:6px 6px 0}
+.acts button{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.acts .grow{flex:1}
+.acts button:active .ico{transform:scale(.85)}
+.liked .ico-heart{fill:var(--red);stroke:var(--red);animation:beat .35s ease}
+.saved .ico-save{fill:currentColor}
+@keyframes beat{50%{transform:scale(1.25)}}
+.likes{padding:2px 12px 0;font-weight:600}
+.cap{padding:6px 12px 0;word-wrap:break-word}
+.cap b{font-weight:600;margin-right:4px}
+.cap .title{font-weight:600}
+.cap .ex{color:var(--text)}
+.cap .ex.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.more{color:var(--text2);margin-top:2px;display:inline-block}
+.readlink{display:inline-flex;align-items:center;gap:6px;margin:8px 12px 0;color:var(--blue);font-weight:600}
+.readlink:hover{color:var(--blue-h)}
+.when{padding:6px 12px 0;font-size:10px;letter-spacing:.2px;text-transform:uppercase;color:var(--text2)}
+
+.skelpost{padding:10px 0 20px}
+.skelpost .row{display:flex;align-items:center;gap:10px;padding:0 12px 10px}
+.skelpost .c{width:38px;height:38px;border-radius:50%;background:var(--skel)}
+.skelpost .l{height:10px;border-radius:5px;background:var(--skel)}
+.skelpost .m{aspect-ratio:1;background:var(--skel)}
+.shimmer{animation:sh 1.2s ease-in-out infinite}
+@keyframes sh{50%{opacity:.5}}
+
+.newpill{position:fixed;left:50%;top:calc(var(--top-h) + var(--safe-t) + 60px);transform:translate(-50%,-20px);opacity:0;pointer-events:none;z-index:40;
+  background:var(--blue);color:#fff;font-weight:600;border-radius:20px;padding:9px 16px;box-shadow:0 4px 18px rgba(0,0,0,.2);transition:.25s;display:flex;gap:6px;align-items:center}
+.newpill.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.newpill .ico{width:16px;height:16px;stroke-width:2.6}
+
+.empty{padding:60px 24px;text-align:center;color:var(--text2)}
+.empty h2{color:var(--text);font-size:20px;margin:12px 0 6px}
+.empty .ico{width:60px;height:60px;margin:0 auto;stroke-width:1.3;color:var(--text)}
+.endnote{padding:30px 20px 40px;text-align:center;color:var(--text2)}
+.endnote .ring{width:56px;height:56px;margin:0 auto 10px}
+.endnote .ring>span{align-items:center;justify-content:center}
+.btn{background:var(--blue);color:#fff;font-weight:600;padding:8px 16px;border-radius:8px;display:inline-block;margin-top:12px}
+.btn:hover{background:var(--blue-h)}
+.btn.ghost{background:var(--chip);color:var(--text)}
+
+/* ---------- saved / liked list ---------- */
+.listhead{padding:16px 16px 8px;display:flex;justify-content:space-between;align-items:center}
+.listhead h2{font-size:20px;margin:0}
+.listhead small{color:var(--text2)}
+.note{margin:0 16px 10px;font-size:12px;color:var(--text2)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.tile{position:relative;aspect-ratio:1;overflow:hidden;background:var(--skel);display:block}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile .tt{position:absolute;inset:0;padding:10px;color:#fff;font-weight:700;font-size:12px;line-height:15px;display:flex;align-items:flex-end;background:linear-gradient(transparent 40%,rgba(0,0,0,.75))}
+.tile .tt span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rows{border-top:1px solid var(--line2)}
+.rowi{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line2)}
+.rowi .th{width:56px;height:56px;border-radius:6px;overflow:hidden;flex:0 0 auto;background:var(--skel);position:relative}
+.rowi .th img{width:100%;height:100%;object-fit:cover}
+.rowi .tx{flex:1;min-width:0}
+.rowi .tx a{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rowi .tx small{color:var(--text2);display:block;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rowi .ra{display:flex}
+.rowi .ra button{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.rowi .ra .ico{width:20px;height:20px}
+.seg{display:flex;border-top:1px solid var(--line2)}
+.seg button{flex:1;height:44px;display:flex;justify-content:center;align-items:center;color:var(--text2);border-top:1px solid transparent;margin-top:-1px}
+.seg button.on{color:var(--text);border-top-color:var(--text)}
+.seg .ico{width:20px;height:20px}
+
+/* ---------- story viewer ---------- */
+.sv{position:fixed;inset:0;z-index:100;background:#1a1a1a;display:none;align-items:center;justify-content:center}
+.sv.on{display:flex}
+.svbox{position:relative;width:100%;height:100%;max-width:min(100vw,calc(100vh * 9 / 16));max-width:min(100vw,calc(100dvh * 9 / 16));background:#000;overflow:hidden;color:#fff}
+.svbg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.6);transform:scale(1.1)}
+.svimg{position:absolute;left:0;right:0;top:50%;transform:translateY(-55%);width:100%;max-height:62%;object-fit:contain}
+.svtext{position:absolute;inset:0;padding:30px}
+.svshade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.55),transparent 22%,transparent 50%,rgba(0,0,0,.85))}
+.bars{position:absolute;top:calc(10px + var(--safe-t));left:8px;right:8px;display:flex;gap:4px;z-index:3}
+.bars i{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:#fff}
+.svhead{position:absolute;top:calc(22px + var(--safe-t));left:12px;right:8px;display:flex;align-items:center;gap:10px;z-index:3}
+.svhead .av{width:32px;height:32px;font-size:12px;flex:0 0 auto}
+.svhead b{font-weight:600}
+.svhead small{opacity:.75;margin-left:6px}
+.svhead .sp{flex:1}
+.svhead button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
+.svcap{position:absolute;left:0;right:0;bottom:calc(20px + var(--safe-b));padding:0 20px;z-index:3}
+.svcap h3{font-size:22px;line-height:1.25;margin:0 0 8px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.svcap p{margin:0 0 16px;opacity:.85;font-size:14px;line-height:19px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.svcap .go{display:flex;gap:10px}
+.svcap a,.svcap button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:22px;font-weight:600}
+.svcap a{background:#fff;color:#000}
+.svcap button{flex:0 0 44px;border:1px solid rgba(255,255,255,.6);color:#fff}
+.svcap .ico{width:20px;height:20px}
+.tapl,.tapr{position:absolute;top:80px;bottom:150px;z-index:2}
+.tapl{left:0;width:35%} .tapr{right:0;width:65%}
+.svnav{display:none}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 16px);transform:translate(-50%,20px);opacity:0;z-index:200;
+  background:#262626;color:#fff;padding:12px 18px;border-radius:8px;font-weight:500;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- right panel ---------- */
+.right h4{margin:0 0 10px;color:var(--text2);font-size:14px;display:flex;justify-content:space-between}
+.srcgrp{margin-bottom:16px}
+.srcgrp h5{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--text2)}
+.srcrow{display:flex;align-items:center;gap:10px;padding:4px 0}
+.srcrow .av{width:28px;height:28px;font-size:11px;flex:0 0 auto}
+.srcrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srcrow em{font-style:normal;font-size:12px;color:var(--text2)}
+.srcrow em.err{color:var(--red)}
+.foot{font-size:12px;color:var(--text2);margin-top:12px;line-height:16px}
+
+/* ---------- tablet: icon rail ---------- */
+@media (min-width:768px){
+  .topbar,.bottomnav{display:none}
+  .chips{top:0}
+  .progress{position:fixed;top:0;left:0;right:0}
+  .searchbar{top:0}
+  .side{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;width:73px;flex:0 0 auto;border-right:1px solid var(--line);padding:24px 12px 20px;gap:4px;align-items:center;order:0}
+  .side .brand{height:48px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+  .side .brand .logo{display:none}
+  .side .brand .mark{display:block}
+  .side .nav{display:flex;align-items:center;gap:16px;padding:12px;border-radius:8px;width:100%;position:relative}
+  .side .nav:hover{background:var(--chip)}
+  .side .nav.on{font-weight:700}
+  .side .nav span{display:none}
+  .side .nav .badge{top:4px;left:28px}
+  .side .grow{flex:1}
+  .side-search{display:none}
+  .app{gap:0}
+  .main{padding-bottom:40px;margin:0 auto}
+  .wrap{flex:1;display:flex;justify-content:center;gap:56px;min-width:0;padding-top:12px}
+  .toast{bottom:28px}
+  .newpill{top:70px}
+  .svnav{display:flex;position:absolute;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:rgba(255,255,255,.85);color:#000;align-items:center;justify-content:center;z-index:101}
+  .svnav.prev{left:calc(50% - min(50vw, 50vh * 9 / 16) - 54px)} .svnav.next{right:calc(50% - min(50vw, 50vh * 9 / 16) - 54px)}
+  .svbox{height:calc(100vh - 40px);height:calc(100dvh - 40px);border-radius:10px}
+}
+/* ---------- desktop: full sidebar + right panel ---------- */
+@media (min-width:1264px){
+  .side{width:245px;align-items:stretch;padding:24px 12px 20px}
+  .side .brand{justify-content:flex-start;padding:0 12px}
+  .side .brand .logo{display:block}
+  .side .brand .mark{display:none}
+  .side .nav span{display:inline;font-size:16px}
+  .side-search{display:block;margin:6px 0}
+  .right{display:block;width:319px;flex:0 0 auto;padding-top:24px;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin}
+}
+@media (min-width:768px) and (max-width:1263px){ .side .brand .mark{display:block} }
+@media (max-width:767px){ .side .mark{display:none} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Every source the app scrapes. scrape.py (GitHub Action) reads this same block, so add or remove sources here only. -->
+<script type="application/json" id="sources">
+[
+ {"id":"simonw","name":"Simon Willison","topic":"ai","site":"simonwillison.net","url":"https://simonwillison.net/atom/everything/"},
+ {"id":"importai","name":"Import AI","topic":"ai","site":"importai.substack.com","url":"https://importai.substack.com/feed"},
+ {"id":"latentspace","name":"Latent Space","topic":"ai","site":"latent.space","url":"https://www.latent.space/feed"},
+ {"id":"interconnects","name":"Interconnects","topic":"ai","site":"interconnects.ai","url":"https://www.interconnects.ai/feed"},
+ {"id":"aheadofai","name":"Ahead of AI","topic":"ai","site":"magazine.sebastianraschka.com","url":"https://magazine.sebastianraschka.com/feed"},
+ {"id":"oneuseful","name":"One Useful Thing","topic":"ai","site":"oneusefulthing.org","url":"https://www.oneusefulthing.org/feed"},
+ {"id":"hfblog","name":"Hugging Face Blog","topic":"ai","site":"huggingface.co","url":"https://huggingface.co/blog/feed.xml"},
+ {"id":"hfpapers","name":"HF Daily Papers","topic":"ai","site":"huggingface.co","url":"https://huggingface.co/api/daily_papers","type":"hf"},
+ {"id":"tldrai","name":"TLDR AI","topic":"ai","site":"tldr.tech","url":"https://tldr.tech/api/rss/ai"},
+ {"id":"hnai","name":"Hacker News · AI","topic":"ai","site":"news.ycombinator.com","url":"https://hnrss.org/newest?q=AI&points=100"},
+
+ {"id":"svpg","name":"SVPG","topic":"pm","site":"svpg.com","url":"https://www.svpg.com/feed/"},
+ {"id":"producttalk","name":"Product Talk","topic":"pm","site":"producttalk.org","url":"https://www.producttalk.org/feed/"},
+ {"id":"deptofproduct","name":"Department of Product","topic":"pm","site":"departmentofproduct.substack.com","url":"https://departmentofproduct.substack.com/feed"},
+ {"id":"cutler","name":"The Beautiful Mess","topic":"pm","site":"cutlefish.substack.com","url":"https://cutlefish.substack.com/feed"},
+ {"id":"compass","name":"The Product Compass","topic":"pm","site":"productcompass.pm","url":"https://www.productcompass.pm/feed"},
+ {"id":"lenny","name":"Lenny's Newsletter","topic":"pm","site":"lennysnewsletter.com","url":"https://www.lennysnewsletter.com/feed"},
+ {"id":"aakash","name":"Product Growth","topic":"pm","site":"news.aakashg.com","url":"https://www.news.aakashg.com/feed"},
+ {"id":"verna","name":"Elena Verna","topic":"pm","site":"elenaverna.com","url":"https://www.elenaverna.com/feed"},
+ {"id":"chen","name":"Andrew Chen","topic":"pm","site":"andrewchen.substack.com","url":"https://andrewchen.substack.com/feed"},
+ {"id":"pichler","name":"Roman Pichler","topic":"pm","site":"romanpichler.com","url":"https://www.romanpichler.com/feed/"},
+
+ {"id":"verge","name":"The Verge","topic":"tech","site":"theverge.com","url":"https://www.theverge.com/rss/index.xml"},
+ {"id":"ars","name":"Ars Technica","topic":"tech","site":"arstechnica.com","url":"https://feeds.arstechnica.com/arstechnica/index"},
+ {"id":"wired","name":"WIRED","topic":"tech","site":"wired.com","url":"https://www.wired.com/feed/rss"},
+ {"id":"engadget","name":"Engadget","topic":"tech","site":"engadget.com","url":"https://www.engadget.com/rss.xml"},
+ {"id":"hn","name":"Hacker News","topic":"tech","site":"news.ycombinator.com","url":"https://hnrss.org/frontpage"},
+ {"id":"register","name":"The Register","topic":"tech","site":"theregister.com","url":"https://www.theregister.com/headlines.atom"},
+ {"id":"mittr","name":"MIT Tech Review","topic":"tech","site":"technologyreview.com","url":"https://www.technologyreview.com/feed/"},
+ {"id":"restofworld","name":"Rest of World","topic":"tech","site":"restofworld.org","url":"https://restofworld.org/feed/latest"},
+ {"id":"9to5mac","name":"9to5Mac","topic":"tech","site":"9to5mac.com","url":"https://9to5mac.com/feed/"},
+ {"id":"tomshw","name":"Tom's Hardware","topic":"tech","site":"tomshardware.com","url":"https://www.tomshardware.com/feeds/all"},
+
+ {"id":"bbcworld","name":"BBC World","topic":"geo","site":"bbc.com","url":"https://feeds.bbci.co.uk/news/world/rss.xml"},
+ {"id":"aljazeera","name":"Al Jazeera","topic":"geo","site":"aljazeera.com","url":"https://www.aljazeera.com/xml/rss/all.xml"},
+ {"id":"nprworld","name":"NPR World","topic":"geo","site":"npr.org","url":"https://feeds.npr.org/1004/rss.xml"},
+ {"id":"fp","name":"Foreign Policy","topic":"geo","site":"foreignpolicy.com","url":"https://foreignpolicy.com/feed/"},
+ {"id":"diplomat","name":"The Diplomat","topic":"geo","site":"thediplomat.com","url":"https://thediplomat.com/feed/"},
+ {"id":"wotr","name":"War on the Rocks","topic":"geo","site":"warontherocks.com","url":"https://warontherocks.com/feed/"},
+ {"id":"dw","name":"DW News","topic":"geo","site":"dw.com","url":"https://rss.dw.com/rdf/rss-en-world"},
+ {"id":"france24","name":"France 24","topic":"geo","site":"france24.com","url":"https://www.france24.com/en/rss"},
+ {"id":"unnews","name":"UN News","topic":"geo","site":"news.un.org","url":"https://news.un.org/feed/subscribe/en/news/all/rss.xml"},
+ {"id":"statecraft","name":"Responsible Statecraft","topic":"geo","site":"responsiblestatecraft.org","url":"https://responsiblestatecraft.org/feed/"},
+
+ {"id":"espn","name":"ESPN","topic":"sports","site":"espn.com","url":"https://www.espn.com/espn/rss/news"},
+ {"id":"bbcsport","name":"BBC Sport","topic":"sports","site":"bbc.com","url":"https://feeds.bbci.co.uk/sport/rss.xml"},
+ {"id":"cricinfo","name":"ESPNcricinfo","topic":"sports","site":"espncricinfo.com","url":"https://www.espncricinfo.com/rss/content/story/feeds/0.xml"},
+ {"id":"skysports","name":"Sky Sports","topic":"sports","site":"skysports.com","url":"https://www.skysports.com/rss/12040"},
+ {"id":"cbssports","name":"CBS Sports","topic":"sports","site":"cbssports.com","url":"https://www.cbssports.com/rss/headlines/"},
+ {"id":"yahoosports","name":"Yahoo Sports","topic":"sports","site":"sports.yahoo.com","url":"https://sports.yahoo.com/rss/"},
+ {"id":"sportstar","name":"Sportstar","topic":"sports","site":"sportstar.thehindu.com","url":"https://sportstar.thehindu.com/feeder/default.rss"},
+ {"id":"ndtvsports","name":"NDTV Sports","topic":"sports","site":"sports.ndtv.com","url":"https://feeds.feedburner.com/ndtvsports-latest"},
+ {"id":"iesports","name":"Indian Express Sports","topic":"sports","site":"indianexpress.com","url":"https://indianexpress.com/section/sports/feed/"},
+ {"id":"f1","name":"Formula 1","topic":"sports","site":"formula1.com","url":"https://www.formula1.com/content/fom-website/en/latest/all.xml"}
+]
+</script>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".3" stop-color="#fa7e1e"/><stop offset=".55" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient>
+  </defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m20.5 20.5-5-5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M16.8 3.5c-2 0-3.7 1-4.8 2.7-1.1-1.7-2.8-2.7-4.8-2.7C4.3 3.5 2 6 2 9c0 5.8 8.4 10.8 9.6 11.5a.8.8 0 0 0 .8 0C13.6 19.8 22 14.8 22 9c0-3-2.3-5.5-5.2-5.5z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M22 3 9.2 10.1"/><path d="M22 3 15 21l-3.9-8.4L2.5 8.6z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21 12 16l-7 5V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-read" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-7 4 14 3-7h5"/></symbol>
+</svg>
+
+<div class="progress" id="progress"><i></i></div>
+
+<div class="app">
+  <!-- sidebar (tablet / desktop) -->
+  <nav class="side" aria-label="Main">
+    <div class="brand"><span class="logo">Pulse</span>
+      <svg class="mark ico" style="width:28px;height:28px;stroke:url(#ig);stroke-width:2.4"><use href="#i-pulse"/></svg></div>
+    <button class="nav on" data-view="home"><svg class="ico"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="nav" data-act="search"><svg class="ico"><use href="#i-search"/></svg><span>Search</span></button>
+    <div class="side-search"><input type="search" placeholder="Search stories" aria-label="Search stories" data-search></div>
+    <button class="nav" data-act="refresh"><svg class="ico"><use href="#i-refresh"/></svg><span>Refresh feed</span></button>
+    <button class="nav" data-view="liked"><svg class="ico"><use href="#i-heart"/></svg><span>Liked</span><i class="badge" data-count="liked"></i></button>
+    <button class="nav" data-view="saved"><svg class="ico"><use href="#i-save"/></svg><span>Saved</span><i class="badge" data-count="saved"></i></button>
+    <div class="grow"></div>
+    <button class="nav" data-act="theme"><svg class="ico"><use href="#i-moon"/></svg><span>Switch appearance</span></button>
+  </nav>
+
+  <div class="wrap">
+    <main class="main" id="main">
+      <header class="topbar">
+        <span class="logo">Pulse</span>
+        <div class="tacts">
+          <button data-act="theme" aria-label="Switch appearance"><svg class="ico"><use href="#i-moon"/></svg></button>
+          <button data-view="liked" aria-label="Liked" style="position:relative"><svg class="ico"><use href="#i-heart"/></svg></button>
+        </div>
+      </header>
+      <div class="searchbar" id="searchbar"><input type="search" placeholder="Search stories" aria-label="Search stories" data-search></div>
+      <div class="ptr" id="ptr"><svg class="ico"><use href="#i-refresh"/></svg></div>
+      <section id="view"></section>
+    </main>
+
+    <aside class="right" id="right"></aside>
+  </div>
+</div>
+
+<nav class="bottomnav" aria-label="Main">
+  <button data-view="home" aria-label="Home"><svg class="ico"><use href="#i-home"/></svg></button>
+  <button data-act="search" aria-label="Search"><svg class="ico"><use href="#i-search"/></svg></button>
+  <button data-act="refresh" aria-label="Refresh feed"><svg class="ico"><use href="#i-refresh"/></svg></button>
+  <button data-view="liked" aria-label="Liked"><svg class="ico"><use href="#i-heart"/></svg><i class="badge" data-count="liked"></i></button>
+  <button data-view="saved" aria-label="Saved"><svg class="ico"><use href="#i-save"/></svg><i class="badge" data-count="saved"></i></button>
+</nav>
+
+<button class="newpill" id="newpill"><svg class="ico"><use href="#i-up"/></svg><span>New posts</span></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="sv" id="sv" role="dialog" aria-modal="true" aria-label="Story">
+  <button class="svnav prev" data-sv="prevsrc" aria-label="Previous source"><svg class="ico"><use href="#i-left"/></svg></button>
+  <div class="svbox" id="svbox"></div>
+  <button class="svnav next" data-sv="nextsrc" aria-label="Next source"><svg class="ico"><use href="#i-right"/></svg></button>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ================= config ================= */
+const SOURCES = JSON.parse(document.getElementById("sources").textContent);
+const SRC = Object.fromEntries(SOURCES.map(s => [s.id, s]));
+const TOPICS = [
+  {id:"all", name:"For you"},
+  {id:"ai", name:"AI"},
+  {id:"pm", name:"Product"},
+  {id:"tech", name:"Tech"},
+  {id:"geo", name:"Geopolitics"},
+  {id:"sports", name:"Sports"},
+];
+const TOPIC_NAME = Object.fromEntries(TOPICS.map(t => [t.id, t.name]));
+const TOPIC_GRAD = {
+  ai:["#962fbf","#4f5bd5"], pm:["#fa7e1e","#d62976"], tech:["#0095f6","#4f5bd5"],
+  geo:["#d62976","#962fbf"], sports:["#feda75","#fa7e1e"]
+};
+const PER_SOURCE = 12;       // newest N posts per source enter the shuffle
+const PAGE = 12;             // posts rendered per scroll page
+const CONCURRENCY = 3;       // parallel source fetches (rss2json rate-limits bursts)
+const TIMEOUT = 12000;
+const STORY_MS = 6000;
+const REFRESH_CAP = 25000;   // stop waiting on slow relays after this; snapshot fills the rest
+// Optional: your own free Cloudflare Worker (see worker.js / README). Makes every source scrape live.
+// Example: const PROXY = "https://pulse-proxy.yourname.workers.dev/?url=";
+const PROXY = "";
+
+/* ================= storage (never let a blocked store break the app) ================= */
+const mem = {};
+const store = kind => { try { const st = window[kind]; const k = "__t"; st.setItem(k, k); st.removeItem(k); return st; }
+  catch { return { getItem: k => mem[kind + k] ?? null, setItem: (k, v) => { mem[kind + k] = String(v); } }; } };
+const SS = store("sessionStorage"), LS = store("localStorage");
+
+/* ================= state ================= */
+const S = {
+  items: new Map(),          // link -> item
+  status: {},                // srcId -> {state:'loading'|'ok'|'err', count, via}
+  order: [],                 // current shuffled list
+  shown: 0,
+  topic: "all",
+  query: "",
+  view: "home",
+  pending: 0,                // items that arrived after the current shuffle
+  loading: false,
+  seenStories: new Set(JSON.parse(SS.getItem("pulse_seen") || "[]")),
+  liked: new Map(JSON.parse(SS.getItem("pulse_liked") || "[]")),
+  saved: new Map(JSON.parse(SS.getItem("pulse_saved") || "[]")),
+  savedLayout: "grid",
+  snapshotAt: null,
+};
+const persist = () => {
+  SS.setItem("pulse_liked", JSON.stringify([...S.liked]));
+  SS.setItem("pulse_saved", JSON.stringify([...S.saved]));
+  SS.setItem("pulse_seen", JSON.stringify([...S.seenStories]));
+};
+
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
+const textOf = html => {
+  if (!html) return "";
+  const d = new DOMParser().parseFromString(String(html), "text/html");   // inert: scripts never run
+  d.querySelectorAll("script,style").forEach(n => n.remove());
+  return (d.body.textContent || "").replace(/\s+/g, " ").trim();
+};
+const firstImg = html => { const m = /<img[^>]+src=["']([^"']+)["']/i.exec(html || ""); return m ? m[1].replace(/&amp;/g, "&") : ""; };
+const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const initials = n => n.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "•";
+const ago = t => {
+  if (!t) return "";
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 60) return "now"; if (s < 3600) return `${s / 60 | 0}m`; if (s < 86400) return `${s / 3600 | 0}h`;
+  if (s < 604800) return `${s / 86400 | 0}d`; return `${s / 604800 | 0}w`;
+};
+const agoLong = t => {
+  if (!t) return "";
+  const s = (Date.now() - t) / 1000;
+  const f = (n, u) => `${n} ${u}${n === 1 ? "" : "s"} ago`;
+  if (s < 3600) return f(Math.max(1, s / 60 | 0), "minute"); if (s < 86400) return f(s / 3600 | 0, "hour");
+  if (s < 604800) return f(s / 86400 | 0, "day");
+  return new Date(t).toLocaleDateString(undefined, {month: "long", day: "numeric", year: "numeric"});
+};
+const parseDate = s => {
+  if (!s) return 0;
+  // rss2json gives "YYYY-MM-DD HH:MM:SS" in UTC
+  if (/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(s)) s = s.replace(" ", "T") + "Z";
+  const t = Date.parse(s);
+  return isNaN(t) || t > Date.now() + 864e5 ? 0 : t;
+};
+const favicon = site => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=64`;
+const avatar = (src, cls = "av") => {
+  const [a, b] = TOPIC_GRAD[src.topic] || ["#999", "#666"];
+  return `<span class="${cls}" style="background:linear-gradient(135deg,${a},${b})">${esc(initials(src.name))}<img src="${favicon(src.site)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`;
+};
+const cardGrad = item => {
+  const g = [["#feda75","#fa7e1e","#d62976"],["#d62976","#962fbf","#4f5bd5"],["#fa7e1e","#d62976","#962fbf"],["#4f5bd5","#962fbf","#d62976"],["#405de6","#5851db","#833ab4"],["#833ab4","#c13584","#e1306c"]];
+  const c = g[hash(item.link) % g.length];
+  return `linear-gradient(${135 + hash(item.title) % 90}deg,${c.join(",")})`;
+};
+let toastT;
+const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); };
+const icon = (id, cls = "") => `<svg class="ico ${cls}"><use href="#i-${id}"/></svg>`;
+
+/* ================= fetching ================= */
+function withTimeout(p, ms = TIMEOUT) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  return { signal: ctl.signal, done: () => clearTimeout(t) };
+}
+async function getText(url, asJson = false, ms = TIMEOUT) {
+  const to = withTimeout(null, ms);
+  try {
+    const r = await fetch(url, { signal: to.signal, cache: "no-store" });
+    if (!r.ok) throw Object.assign(new Error("HTTP " + r.status), { status: r.status });
+    return asJson ? await r.json() : await r.text();
+  } finally { to.done(); }
+}
+function mk(src, o) {
+  const link = safeUrl(o.link); if (!link || !o.title) return null;
+  let img = safeUrl(o.img || "");
+  if (/feedburner|pixel|1x1|gravatar\.com\/avatar|blank\.gif/i.test(img)) img = "";
+  return { src: src.id, title: textOf(o.title).slice(0, 300), link, date: typeof o.date === "number" ? o.date : parseDate(o.date), img, text: textOf(o.text).slice(0, 600) };
+}
+// Route 1: rss2json (adds CORS, returns JSON). Free, no key, 10 newest items per feed.
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function viaRss2json(src) {
+  let d;
+  for (let attempt = 0; ; attempt++) {
+    try { d = await getText("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(src.url), true); break; }
+    catch (e) { if (e.status !== 429 || attempt >= 2 || breaker.rss2json >= 4) throw e; await sleep(800 * (attempt + 1) + Math.random() * 400); }
+  }
+  if (d.status !== "ok" || !Array.isArray(d.items) || !d.items.length) throw new Error(d.message || "empty");
+  return d.items.map(it => {
+    const enc = it.enclosure && !Array.isArray(it.enclosure) ? it.enclosure : {};
+    const encImg = /image/.test(enc.type || "") || /\.(jpe?g|png|webp|gif)/i.test(enc.link || "") ? enc.link : "";
+    return mk(src, { title: it.title, link: it.link, date: it.pubDate, img: it.thumbnail || encImg || firstImg(it.content) || firstImg(it.description), text: it.description || it.content });
+  });
+}
+// Route 2/3: raw XML, either direct (feeds that send CORS headers) or via a raw proxy.
+function parseXml(src, xml) {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  if (doc.querySelector("parsererror")) throw new Error("bad xml");
+  const nodes = [...doc.getElementsByTagName("item"), ...doc.getElementsByTagName("entry")].slice(0, 20);
+  if (!nodes.length) throw new Error("no items");
+  const kid = (n, ...names) => { for (const c of n.children) if (names.includes(c.localName.toLowerCase())) return c; return null; };
+  return nodes.map(n => {
+    let link = ""; for (const c of n.children) if (c.localName === "link") { link = c.getAttribute("href") && (c.getAttribute("rel") || "alternate") === "alternate" ? c.getAttribute("href") : (c.textContent.trim() || link); if (link) break; }
+    let img = "";
+    for (const c of n.getElementsByTagName("*")) {
+      const ln = c.localName.toLowerCase(), u = c.getAttribute("url");
+      if (u && (ln === "thumbnail" || (ln === "content" && (/image/.test(c.getAttribute("type") || c.getAttribute("medium") || "") || /\.(jpe?g|png|webp)/i.test(u))) || (ln === "enclosure" && /image/.test(c.getAttribute("type") || "")))) { img = u; break; }
+    }
+    const desc = kid(n, "description", "summary"), cont = kid(n, "encoded", "content");
+    const date = kid(n, "pubdate", "published", "updated", "date");
+    return mk(src, { title: kid(n, "title")?.textContent, link, date: date?.textContent?.trim(), img: img || firstImg(cont?.textContent) || firstImg(desc?.textContent), text: desc?.textContent || cont?.textContent });
+  });
+}
+const viaDirect = async src => parseXml(src, await getText(src.url));
+const viaAllOrigins = async src => parseXml(src, await getText("https://api.allorigins.win/raw?url=" + encodeURIComponent(src.url), false, 6000));
+async function viaHF(src) {
+  const d = await getText(src.url, true);
+  return d.slice(0, 20).map(p => mk(src, { title: p.title || p.paper?.title, link: "https://huggingface.co/papers/" + (p.paper?.id || ""), date: p.publishedAt, img: p.thumbnail, text: p.summary || p.paper?.summary }));
+}
+
+const viaOwnProxy = async src => parseXml(src, await getText(PROXY + encodeURIComponent(src.url)));
+// Circuit breakers: once a free relay starts refusing, stop hammering it for this refresh.
+const breaker = { rss2json: 0, proxy: 0 };
+async function scrapeSource(src) {
+  S.status[src.id] = { ...(S.status[src.id] || {}), state: "loading" };
+  const routes = src.type === "hf" ? [["direct", viaHF]] : [
+    ...(PROXY ? [["live", viaOwnProxy]] : []),
+    ["direct", viaDirect],
+    ["rss2json", viaRss2json],
+    ["proxy", viaAllOrigins],
+  ];
+  for (const [name, fn] of routes) {
+    if ((breaker[name] ?? 0) >= 4) continue;
+    try {
+      const items = (await fn(src)).filter(Boolean);
+      if (!items.length) throw new Error("empty");
+      if (name in breaker) breaker[name] = 0;
+      return { items, via: name };
+    } catch (e) { if (name in breaker && (e.status === 429 || e.status >= 500 || e.name === "AbortError" || e.name === "TypeError")) breaker[name]++; }
+  }
+  throw new Error("all routes failed");
+}
+
+async function loadSnapshot() {
+  if (!/^https?:/.test(location.protocol)) return 0;
+  try {
+    const d = await getText("feed.json?t=" + Date.now(), true);
+    let n = 0;
+    for (const raw of d.items || []) {
+      const src = SRC[raw.src]; if (!src) continue;
+      const it = mk(src, raw); if (it && !S.items.has(it.link)) { it.snap = true; S.items.set(it.link, it); n++; }
+    }
+    S.snapshotAt = parseDate(d.generated);
+    for (const [id, st] of Object.entries(d.status || {})) if (st.count && !S.status[id]) S.status[id] = { state: "ok", count: st.count, via: "snapshot" };
+    return n;
+  } catch { return 0; }
+}
+
+async function refresh() {
+  if (S.loading) return;
+  S.loading = true;
+  setProgress(0); spinRefresh(true);
+  const firstPaint = S.items.size === 0;
+  if (firstPaint) renderSkeleton();
+  const snapN = await loadSnapshot();
+  if (snapN && firstPaint) { reshuffle(); render(); }
+
+  let done = 0, painted = S.order.length > 0, newCount = 0;
+  breaker.rss2json = breaker.proxy = 0;
+  const queue = shuffle([...SOURCES]);
+  const deadline = Date.now() + REFRESH_CAP;
+  const worker = async () => {
+    while (queue.length) {
+      if (Date.now() > deadline) { for (const src of queue.splice(0)) { done++; const had = [...S.items.values()].some(i => i.src === src.id); S.status[src.id] = { state: had ? "ok" : "err", count: had ? S.status[src.id]?.count || 0 : 0, via: had ? "snapshot" : "" }; } setProgress(done / SOURCES.length); break; }
+      const src = queue.shift();
+      try {
+        const { items, via } = await scrapeSource(src);
+        for (const it of items) { if (!S.items.has(it.link)) newCount++; S.items.set(it.link, it); }
+        S.status[src.id] = { state: "ok", count: items.length, via };
+      } catch {
+        const had = [...S.items.values()].some(i => i.src === src.id);
+        S.status[src.id] = { state: had ? "ok" : "err", count: had ? S.status[src.id]?.count || 0 : 0, via: had ? "snapshot" : "" };
+      }
+      done++; setProgress(done / SOURCES.length);
+      if (!painted && done >= 8) { painted = true; reshuffle(); render(); }
+      else if (painted && S.view === "home") { S.pending = newCount; showNewPill(); }
+      renderStories(); renderRight();
+    }
+  };
+  await Promise.all(Array.from({ length: PROXY ? 8 : CONCURRENCY }, worker));
+  S.loading = false; spinRefresh(false); setProgress(1);
+  const ok = Object.values(S.status).filter(s => s.state === "ok").length;
+  if (!painted || firstPaint) { reshuffle(); render(); hideNewPill(); }
+  renderRight();
+  const live = Object.values(S.status).filter(s => s.state === "ok" && s.via !== "snapshot").length;
+  if (!S.items.size) renderEmpty(); else toast(`${live} sources scraped live · ${ok - live} from snapshot · ${S.items.size} stories`);
+}
+
+/* ================= ordering ================= */
+// Round-robin across sources so neighbours always come from different sites; each round's
+// source order is shuffled, newest posts of each source surface first.
+function reshuffle() {
+  const q = S.query.toLowerCase();
+  const by = {};
+  for (const it of S.items.values()) {
+    const src = SRC[it.src];
+    if (S.topic !== "all" && src.topic !== S.topic) continue;
+    if (q && !(it.title + " " + it.text + " " + src.name).toLowerCase().includes(q)) continue;
+    (by[it.src] ||= []).push(it);
+  }
+  const lanes = Object.values(by).map(l => l.sort((a, b) => b.date - a.date).slice(0, q ? 50 : PER_SOURCE));
+  const out = [];
+  let last = null;
+  while (lanes.some(l => l.length)) {
+    const round = shuffle(lanes.filter(l => l.length));
+    if (round.length > 1 && round[0][0].src === last) round.push(round.shift());
+    for (const l of round) { const it = l.shift(); out.push(it); last = it.src; }
+  }
+  S.order = out; S.shown = 0; S.pending = 0;
+}
+
+/* ================= rendering: home ================= */
+function setProgress(f) {
+  const p = $("#progress"); p.classList.toggle("done", f >= 1);
+  p.firstElementChild.style.width = (f >= 1 ? 100 : Math.max(4, f * 100)) + "%";
+}
+function spinRefresh(on) { $$('[data-act="refresh"] .ico').forEach(i => i.classList.toggle("spin", on)); }
+
+function renderSkeleton() {
+  const v = $("#view");
+  v.innerHTML = storiesShell() + chipsHtml() + `<div class="feed">${Array.from({ length: 3 }, () => `
+    <div class="skelpost shimmer"><div class="row"><div class="c"></div><div class="l" style="width:40%"></div></div><div class="m"></div>
+    <div class="row" style="padding-top:12px"><div class="l" style="width:70%"></div></div><div class="row"><div class="l" style="width:50%"></div></div></div>`).join("")}</div>`;
+  renderStories();
+}
+const storiesShell = () => `<div class="stories" id="stories" aria-label="Sources"></div>`;
+function chipsHtml() {
+  const count = t => t === "all" ? S.items.size : [...S.items.values()].filter(i => SRC[i.src].topic === t).length;
+  return `<div class="chips" id="chips">${TOPICS.map(t => `<button class="chip ${S.topic === t.id ? "on" : ""}" data-topic="${t.id}">${esc(t.name)}${S.items.size ? ` <b>${count(t.id)}</b>` : ""}</button>`).join("")}</div>`;
+}
+function storySources() {
+  const have = new Set([...S.items.values()].map(i => i.src));
+  return SOURCES.filter(s => (S.topic === "all" || s.topic === S.topic) && have.has(s.id))
+    .sort((a, b) => (S.seenStories.has(a.id) - S.seenStories.has(b.id)) || latest(b.id) - latest(a.id));
+}
+const latest = id => { let m = 0; for (const i of S.items.values()) if (i.src === id && i.date > m) m = i.date; return m; };
+function renderStories() {
+  const el = $("#stories"); if (!el) return;
+  const list = storySources();
+  if (!list.length) { el.innerHTML = Array.from({ length: 8 }, () => `<div class="story skel shimmer"><div class="ring"><span></span></div><small></small></div>`).join(""); return; }
+  const sl = el.scrollLeft;
+  el.innerHTML = list.map(s => `<button class="story ${S.seenStories.has(s.id) ? "seen" : ""}" data-story="${s.id}" title="${esc(s.name)}"><div class="ring"><span>${avatar(s)}</span></div><small>${esc(s.name)}</small></button>`).join("");
+  el.scrollLeft = sl;
+}
+function postHtml(it) {
+  const src = SRC[it.src], liked = S.liked.has(it.link), saved = S.saved.has(it.link);
+  const media = it.img
+    ? `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+    : textCard(it);
+  const longText = it.text && it.text.length > 20 && it.text.toLowerCase() !== it.title.toLowerCase();
+  return `<article class="post" data-link="${esc(it.link)}">
+    <div class="ph">
+      <button class="ring" data-story="${src.id}" aria-label="${esc(src.name)} stories"><span>${avatar(src)}</span></button>
+      <div class="who"><b>${esc(src.name)}</b> <span class="dot">• ${ago(it.date)}</span><small>${esc(src.site)}</small></div>
+      <span class="tag">${esc(TOPIC_NAME[src.topic])}</span>
+    </div>
+    <div class="media" data-dbl ${it.img ? "" : `style="aspect-ratio:4/5;background:${cardGrad(it)}"`}>${media}<svg class="bigheart"><use href="#i-heart"/></svg></div>
+    <div class="acts ${liked ? "liked" : ""} ${saved ? "saved" : ""}">
+      <button data-like aria-label="Like" aria-pressed="${liked}">${icon("heart", "ico-heart")}</button>
+      <button data-share aria-label="Share link">${icon("share")}</button>
+      <a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" aria-label="Open article" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center">${icon("read")}</a>
+      <span class="grow"></span>
+      <button data-save aria-label="Save" aria-pressed="${saved}">${icon("save", "ico-save")}</button>
+    </div>
+    ${liked ? `<div class="likes">Liked by you</div>` : ""}
+    <div class="cap"><b>${esc(src.name)}</b><span class="title">${esc(it.title)}</span>
+      ${longText ? `<div class="ex clamp">${esc(it.text)}</div><button class="more" data-more>more</button>` : ""}
+    </div>
+    <a class="readlink" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">Read more on ${esc(src.site.replace(/^www\./, ""))} ${icon("read").replace('class="ico ', 'style="width:16px;height:16px" class="ico ')}</a>
+    <div class="when">${esc(agoLong(it.date))}</div>
+  </article>`;
+}
+const textCard = it => `<div class="textcard"><span>${esc(SRC[it.src].name)}</span><h3>${esc(it.title)}</h3></div>`;
+
+function render() {
+  if (S.view !== "home") return renderList();
+  const v = $("#view");
+  v.innerHTML = storiesShell() + chipsHtml() + `<div class="feed" id="feed"></div><div id="sentinel"></div>`;
+  renderStories();
+  if (!S.order.length) {
+    $("#feed").innerHTML = S.loading ? "" : `<div class="empty">${icon("search")}<h2>No stories${S.query ? ` for “${esc(S.query)}”` : ""}</h2><p>${S.query ? "Try another word or switch topic." : "Pull down or tap refresh to scrape again."}</p></div>`;
+    return;
+  }
+  appendPage();
+  observe();
+}
+function appendPage() {
+  const feed = $("#feed"); if (!feed) return;
+  const next = S.order.slice(S.shown, S.shown + PAGE);
+  feed.insertAdjacentHTML("beforeend", next.map(postHtml).join(""));
+  S.shown += next.length;
+  $$(".media img:not([data-w])", feed).forEach(wireImg);
+  if (S.shown >= S.order.length) {
+    $("#sentinel").innerHTML = `<div class="endnote"><div class="ring"><span>${icon("pulse")}</span></div><b style="color:var(--text)">You're all caught up</b><br>You've seen all ${S.order.length} stories${S.topic !== "all" ? " in " + esc(TOPIC_NAME[S.topic]) : ""}.<br><button class="btn" data-act="refresh">Scrape again</button></div>`;
+  }
+}
+function wireImg(img) {
+  img.dataset.w = 1;
+  const box = img.parentElement, it = S.items.get(box.closest(".post").dataset.link);
+  const ok = () => {
+    // Instagram's crop rule: keep the native ratio, clamped between 1.91:1 and 4:5
+    const r = img.naturalWidth / img.naturalHeight;
+    if (!r || img.naturalWidth < 120) return fail();
+    box.style.aspectRatio = Math.min(1.91, Math.max(0.8, r)); img.classList.add("ok");
+  };
+  const fail = () => { if (!it) return; img.remove(); box.style.aspectRatio = "4/5"; box.style.background = cardGrad(it); box.insertAdjacentHTML("afterbegin", textCard(it)); };
+  if (img.complete && img.naturalWidth) ok(); else { img.onload = ok; img.onerror = fail; }
+}
+let io;
+function observe() {
+  io?.disconnect();
+  io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && S.shown < S.order.length) appendPage(); }, { rootMargin: "1200px" });
+  io.observe($("#sentinel"));
+}
+function renderEmpty() {
+  $("#view").innerHTML = `<div class="empty">${icon("refresh")}<h2>Couldn't reach the sources</h2><p>The free feed relays may be busy or you're offline. Try again in a minute.</p><button class="btn" data-act="refresh">Try again</button></div>`;
+}
+function showNewPill() { if (S.pending > 0 && scrollY > 300) $("#newpill").classList.add("on"); }
+function hideNewPill() { $("#newpill").classList.remove("on"); }
+
+/* ================= rendering: liked / saved ================= */
+function renderList() {
+  const map = S.view === "saved" ? S.saved : S.liked;
+  const items = [...map.values()].reverse();
+  const title = S.view === "saved" ? "Saved" : "Liked";
+  const v = $("#view");
+  let body;
+  if (!items.length) {
+    body = `<div class="empty">${icon(S.view === "saved" ? "save" : "heart")}<h2>${S.view === "saved" ? "Save stories for later" : "Nothing liked yet"}</h2><p>${S.view === "saved" ? "Tap the bookmark on any post. Saved links stay while this tab is open." : "Tap the heart or double-tap a post."}</p><button class="btn ghost" data-view="home">Back to feed</button></div>`;
+  } else if (S.savedLayout === "grid") {
+    body = `<div class="grid">${items.map(it => `<a class="tile" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" style="${it.img ? "" : "background:" + cardGrad(it)}">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div class="tt"><span>${esc(it.title)}</span></div></a>`).join("")}</div>`;
+  } else {
+    body = `<div class="rows">${items.map(it => { const src = SRC[it.src] || { name: "", site: "" }; return `<div class="rowi" data-link="${esc(it.link)}"><div class="th" style="${it.img ? "" : "background:" + cardGrad(it)}">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</div><div class="tx"><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a><small>${esc(src.name)} · ${ago(it.date)} · ${esc(it.link)}</small></div><div class="ra"><button data-share aria-label="Share link">${icon("share")}</button><button data-remove aria-label="Remove">${icon("trash")}</button></div></div>`; }).join("")}</div>`;
+  }
+  v.innerHTML = `<div class="listhead"><h2>${title}</h2><small>${items.length} ${items.length === 1 ? "story" : "stories"}</small></div>
+    <p class="note">Kept for this browser tab only — closing the tab clears them.${items.length ? ` <button class="more" data-act="copyall" style="color:var(--blue);font-weight:600">Copy all links</button>` : ""}</p>
+    ${items.length ? `<div class="seg"><button class="${S.savedLayout === "grid" ? "on" : ""}" data-layout="grid" aria-label="Grid">${icon("grid")}</button><button class="${S.savedLayout === "list" ? "on" : ""}" data-layout="list" aria-label="List">${icon("list")}</button></div>` : ""}
+    ${body}`;
+}
+
+/* ================= right panel ================= */
+function renderRight() {
+  const el = $("#right"); if (!el || getComputedStyle(el).display === "none") return;
+  const st = id => S.status[id] || { state: "idle" };
+  const ok = SOURCES.filter(s => st(s.id).state === "ok").length;
+  el.innerHTML = `<h4><span>Sources</span><span>${ok}/${SOURCES.length} live</span></h4>` +
+    TOPICS.filter(t => t.id !== "all").map(t => `<div class="srcgrp"><h5>${esc(t.name)}</h5>${SOURCES.filter(s => s.topic === t.id).map(s => {
+      const x = st(s.id);
+      const lab = x.state === "ok" ? `${x.count} · ${x.via}` : x.state === "err" ? "unreachable" : x.state === "loading" ? "loading…" : "";
+      return `<button class="srcrow" data-story="${s.id}" style="width:100%;text-align:left">${avatar(s)}<span>${esc(s.name)}</span><em class="${x.state === "err" ? "err" : ""}">${lab}</em></button>`;
+    }).join("")}</div>`).join("") +
+    `<div class="foot">Scraped live in your browser on every refresh${S.snapshotAt ? `, on top of a server snapshot from ${ago(S.snapshotAt)} ago` : ""}. No AI, no accounts. Every link opens the original article.</div>`;
+}
+
+/* ================= actions ================= */
+function toggleLike(link, force) {
+  const it = S.items.get(link) || S.saved.get(link) || S.liked.get(link); if (!it) return;
+  const on = force ?? !S.liked.has(link);
+  on ? S.liked.set(link, it) : S.liked.delete(link);
+  persist(); updateCounts();
+  $$(`.post[data-link="${CSS.escape(link)}"]`).forEach(p => {
+    p.querySelector(".acts").classList.toggle("liked", on);
+    p.querySelector("[data-like]").setAttribute("aria-pressed", on);
+    const l = p.querySelector(".likes");
+    if (on && !l) p.querySelector(".acts").insertAdjacentHTML("afterend", `<div class="likes">Liked by you</div>`);
+    if (!on && l) l.remove();
+  });
+}
+function toggleSave(link) {
+  const it = S.items.get(link) || S.saved.get(link); if (!it) return;
+  const on = !S.saved.has(link);
+  on ? S.saved.set(link, it) : S.saved.delete(link);
+  persist(); updateCounts();
+  $$(`.post[data-link="${CSS.escape(link)}"] .acts`).forEach(a => { a.classList.toggle("saved", on); a.querySelector("[data-save]").setAttribute("aria-pressed", on); });
+  toast(on ? "Saved — find it under the bookmark" : "Removed from saved");
+}
+async function share(link) {
+  const it = S.items.get(link) || S.saved.get(link) || S.liked.get(link);
+  const data = { title: it?.title || "", url: link };
+  if (navigator.share) {
+    try { await navigator.share(data); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(link); toast("Link copied"); }
+  catch { prompt("Copy this link:", link); }
+}
+function updateCounts() {
+  $$('[data-count="saved"]').forEach(b => b.textContent = S.saved.size || "");
+  $$('[data-count="liked"]').forEach(b => b.textContent = S.liked.size || "");
+}
+function setView(v) {
+  S.view = v;
+  $$("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+  hideNewPill();
+  if (v === "home") { render(); } else renderList();
+  scrollTo({ top: 0 });
+}
+function setTopic(t) {
+  S.topic = t; reshuffle(); render(); hideNewPill();
+  const chips = $("#chips"); const top = chips ? chips.offsetTop - 60 : 0;
+  if (scrollY > top) scrollTo({ top: Math.max(0, top) });
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  LS.setItem("pulse_theme", t);
+}
+
+/* ================= story viewer ================= */
+const SV = { list: [], srcIdx: 0, idx: 0, timer: 0, start: 0, paused: false, elapsed: 0 };
+function openStory(srcId) {
+  SV.list = storySources();
+  if (!SV.list.some(s => s.id === srcId)) { const s = SRC[srcId]; if (s && [...S.items.values()].some(i => i.src === srcId)) SV.list.unshift(s); else return toast("No stories from this source yet"); }
+  SV.srcIdx = SV.list.findIndex(s => s.id === srcId); SV.idx = 0;
+  $("#sv").classList.add("on"); document.body.style.overflow = "hidden";
+  showStory();
+}
+const storyItems = id => [...S.items.values()].filter(i => i.src === id).sort((a, b) => b.date - a.date).slice(0, 5);
+function showStory() {
+  const src = SV.list[SV.srcIdx]; if (!src) return closeStory();
+  const items = storyItems(src.id); const it = items[SV.idx];
+  if (!it) return nextSrc();
+  S.seenStories.add(src.id); persist();
+  const box = $("#svbox");
+  box.innerHTML = `
+    ${it.img ? `<div class="svbg" style="background-image:url('${esc(it.img)}')"></div><img class="svimg" src="${esc(it.img)}" alt="" referrerpolicy="no-referrer" onerror="this.previousElementSibling.remove();this.remove()">` : `<div class="svtext" style="background:${cardGrad(it)}"></div>`}
+    <div class="svshade"></div>
+    <div class="bars">${items.map((_, i) => `<i><b style="width:${i < SV.idx ? 100 : 0}%"></b></i>`).join("")}</div>
+    <div class="svhead">${avatar(src)}<div><b>${esc(src.name)}</b><small>${ago(it.date)}</small></div><span class="sp"></span>
+      <button data-sv="close" aria-label="Close">${icon("close")}</button></div>
+    <div class="tapl" data-sv="prev"></div><div class="tapr" data-sv="next"></div>
+    <div class="svcap"><h3>${esc(it.title)}</h3>${it.text && it.text !== it.title ? `<p>${esc(it.text)}</p>` : ""}
+      <div class="go"><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" data-sv="open">Read article ${icon("read")}</a>
+      <button data-sv="share" aria-label="Share link">${icon("share")}</button>
+      <button data-sv="save" aria-label="Save" class="${S.saved.has(it.link) ? "saved" : ""}">${icon("save", "ico-save")}</button></div></div>`;
+  SV.cur = it; SV.elapsed = 0; SV.paused = false; SV.start = performance.now();
+  cancelAnimationFrame(SV.timer); tick();
+}
+function tick() {
+  const bar = $$("#svbox .bars b")[SV.idx];
+  const loop = now => {
+    if (!$("#sv").classList.contains("on")) return;
+    if (SV.paused) { SV.start = now - SV.elapsed; } else { SV.elapsed = now - SV.start; }
+    if (bar) bar.style.width = Math.min(100, SV.elapsed / STORY_MS * 100) + "%";
+    if (SV.elapsed >= STORY_MS) return nextStory();
+    SV.timer = requestAnimationFrame(loop);
+  };
+  SV.timer = requestAnimationFrame(loop);
+}
+function nextStory() { const n = storyItems(SV.list[SV.srcIdx].id).length; if (SV.idx < n - 1) { SV.idx++; showStory(); } else nextSrc(); }
+function prevStory() { if (SV.idx > 0) { SV.idx--; showStory(); } else if (SV.srcIdx > 0) { SV.srcIdx--; SV.idx = 0; showStory(); } else { SV.start = performance.now(); } }
+function nextSrc() { if (SV.srcIdx < SV.list.length - 1) { SV.srcIdx++; SV.idx = 0; showStory(); } else closeStory(); }
+function prevSrc() { if (SV.srcIdx > 0) { SV.srcIdx--; SV.idx = 0; showStory(); } }
+function closeStory() { cancelAnimationFrame(SV.timer); $("#sv").classList.remove("on"); document.body.style.overflow = ""; renderStories(); }
+
+/* ================= events ================= */
+let lastTap = 0, lastTapEl = null;
+document.addEventListener("click", e => {
+  const t = e.target.closest("button,a,[data-dbl],[data-sv]"); if (!t) return;
+  const post = t.closest(".post,.rowi"), link = post?.dataset.link;
+  if (t.matches("[data-sv]")) {
+    const a = t.dataset.sv;
+    if (a === "close") return closeStory();
+    if (a === "next") return nextStory();
+    if (a === "prev") return prevStory();
+    if (a === "nextsrc") return nextSrc();
+    if (a === "prevsrc") return prevSrc();
+    if (a === "share") { SV.paused = true; return share(SV.cur.link).finally(() => SV.paused = false); }
+    if (a === "save") { toggleSave(SV.cur.link); t.classList.toggle("saved", S.saved.has(SV.cur.link)); return; }
+    if (a === "open") { SV.paused = true; return; }
+  }
+  if (t.dataset.story) { e.preventDefault(); return openStory(t.dataset.story); }
+  if (t.dataset.topic) return setTopic(t.dataset.topic);
+  if (t.dataset.view) return setView(t.dataset.view);
+  if (t.dataset.layout) { S.savedLayout = t.dataset.layout; return renderList(); }
+  if (t.hasAttribute("data-like")) return toggleLike(link);
+  if (t.hasAttribute("data-save")) return toggleSave(link);
+  if (t.hasAttribute("data-share")) return share(link);
+  if (t.hasAttribute("data-remove")) { (S.view === "saved" ? S.saved : S.liked).delete(link); persist(); updateCounts(); if (S.view === "liked") toggleLike(link, false); return renderList(); }
+  if (t.hasAttribute("data-more")) { const ex = t.previousElementSibling; ex.classList.remove("clamp"); t.remove(); return; }
+  if (t.hasAttribute("data-dbl")) {
+    const now = Date.now();
+    if (now - lastTap < 320 && lastTapEl === t) {
+      toggleLike(link, true);
+      const h = t.querySelector(".bigheart"); h.classList.remove("pop"); void h.offsetWidth; h.classList.add("pop");
+      lastTap = 0; return;
+    }
+    lastTap = now; lastTapEl = t; return;
+  }
+  const act = t.dataset.act;
+  if (act === "refresh") { if (S.view !== "home") setView("home"); scrollTo({ top: 0 }); hideNewPill(); return refresh(); }
+  if (act === "theme") return applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  if (act === "search") {
+    if (S.view !== "home") setView("home");
+    if (innerWidth >= 1264) return $(".side-search input").focus();
+    const sb = $("#searchbar"); sb.classList.toggle("on"); if (sb.classList.contains("on")) sb.querySelector("input").focus();
+    return;
+  }
+  if (act === "copyall") {
+    const map = S.view === "saved" ? S.saved : S.liked;
+    const txt = [...map.values()].map(i => `${i.title}\n${i.link}`).join("\n\n");
+    navigator.clipboard.writeText(txt).then(() => toast(`Copied ${map.size} links`), () => prompt("Copy:", txt));
+  }
+});
+$("#newpill").addEventListener("click", () => { reshuffle(); render(); hideNewPill(); scrollTo({ top: 0, behavior: "smooth" }); });
+
+let qT;
+$$("[data-search]").forEach(inp => inp.addEventListener("input", () => {
+  clearTimeout(qT);
+  qT = setTimeout(() => { S.query = inp.value.trim(); $$("[data-search]").forEach(o => o !== inp && (o.value = inp.value)); if (S.view !== "home") S.view = "home"; reshuffle(); render(); }, 220);
+}));
+
+document.addEventListener("keydown", e => {
+  if (!$("#sv").classList.contains("on")) return;
+  if (e.key === "Escape") closeStory();
+  else if (e.key === "ArrowRight") nextStory();
+  else if (e.key === "ArrowLeft") prevStory();
+  else if (e.key === " ") { e.preventDefault(); SV.paused = !SV.paused; }
+});
+// hold to pause a story, like the real thing
+$("#sv").addEventListener("pointerdown", e => { if (e.target.closest("[data-sv='prev'],[data-sv='next']")) SV.paused = true; });
+$("#sv").addEventListener("pointerup", () => SV.paused = false);
+// swipe down closes, swipe sideways jumps source
+let sx = 0, sy = 0;
+$("#sv").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+$("#sv").addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (dy > 90 && Math.abs(dx) < 60) closeStory();
+  else if (Math.abs(dx) > 70 && Math.abs(dy) < 60) dx < 0 ? nextSrc() : prevSrc();
+}, { passive: true });
+document.addEventListener("visibilitychange", () => { SV.paused = document.hidden; });
+
+// pull to refresh (touch devices)
+let py = null, pd = 0;
+addEventListener("touchstart", e => { py = scrollY <= 0 && S.view === "home" && !$("#sv").classList.contains("on") ? e.touches[0].clientY : null; pd = 0; }, { passive: true });
+addEventListener("touchmove", e => { if (py == null) return; pd = Math.max(0, e.touches[0].clientY - py); $("#ptr").style.height = Math.min(70, pd / 2.2) + "px"; $("#ptr .ico").style.transform = `rotate(${pd * 2}deg)`; }, { passive: true });
+addEventListener("touchend", () => { if (py == null) return; const go = pd > 120; $("#ptr").style.height = "0"; py = null; if (go) refresh(); });
+
+addEventListener("scroll", () => { if (scrollY < 200) hideNewPill(); else if (S.pending) showNewPill(); }, { passive: true });
+addEventListener("resize", () => renderRight());
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => { if (!LS.getItem("pulse_theme")) document.documentElement.dataset.theme = e.matches ? "dark" : "light"; });
+
+/* ================= boot ================= */
+document.documentElement.dataset.theme = LS.getItem("pulse_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+updateCounts();
+renderRight();
+refresh();
+})();
+</script>
+</body>
+</html>
