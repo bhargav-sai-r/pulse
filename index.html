@@ -1578,6 +1578,34 @@ if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigato
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 if (isIOS && !standalone && !LS.getItem(APP + "_ios_tip")) setTimeout(() => { $("#iosbar").hidden = false; }, 4000);
 
+/* ================= back button: step back inside the app instead of leaving it ================= */
+// One extra "guard" history entry sits on top. Pressing back pops it; we undo one step and put it back.
+// Order: close a viewer, leave Liked/Saved, clear search / filters, scroll to top, then "press back again to exit".
+// Browsers ignore history entries added before the user has touched the page, so the guard is (re)added on touch too.
+let exitArmed = 0;
+const guard = () => { if (!history.state?.guard) history.pushState({ guard: 1 }, ""); };
+function stepBack() {
+  if ($("#shv").classList.contains("on")) { closeShorts(); return true; }
+  if ($("#sv").classList.contains("on")) { closeStory(); return true; }
+  if (playing) { stopInline(); return true; }
+  if (S.view !== "home") { setView("home"); return true; }
+  if (S.query || $("#searchbar").classList.contains("on")) {
+    S.query = ""; $$("[data-search]").forEach(i => { i.value = ""; i.blur(); }); $("#searchbar").classList.remove("on");
+    reshuffle(); render(); return true;
+  }
+  if (S.topic !== "all" || S.format !== "all") { S.format = "all"; setTopic("all"); scrollTo({ top: 0 }); return true; }
+  if (scrollY > 300) { scrollTo({ top: 0, behavior: "smooth" }); return true; }
+  return false;
+}
+addEventListener("popstate", () => {
+  if (history.state?.guard) return;                                   // moved forward onto the guard: nothing to do
+  if (stepBack()) { exitArmed = 0; guard(); return; }
+  if (Date.now() - exitArmed < 2500) { history.back(); return; }      // second press within 2.5s: really leave
+  exitArmed = Date.now(); toast("Press back again to exit"); guard();
+});
+addEventListener("pointerdown", guard, { passive: true });
+addEventListener("keydown", guard);
+
 /* ================= boot ================= */
 { const p = new URLSearchParams(location.search);
   if (TOPIC_NAME[p.get("topic")]) S.topic = p.get("topic");
