@@ -708,8 +708,8 @@ const S = {
   pending: 0,                // items that arrived after the current shuffle
   loading: false,
   seenStories: new Set(JSON.parse(SS.getItem(APP + "_seen") || "[]")),
-  liked: new Map(JSON.parse(SS.getItem(APP + "_liked") || "[]")),
-  saved: new Map(JSON.parse(SS.getItem(APP + "_saved") || "[]")),
+  liked: new Map([...JSON.parse(LS.getItem(APP + "_liked") || "[]"), ...JSON.parse(SS.getItem(APP + "_liked") || "[]")]),
+  saved: new Map([...JSON.parse(LS.getItem(APP + "_saved") || "[]"), ...JSON.parse(SS.getItem(APP + "_saved") || "[]")]),
   savedLayout: "grid",
   snapshotAt: null,
   cors: new Set(),           // sources whose feeds a browser may fetch directly (from the robot's check)
@@ -721,9 +721,16 @@ const isSeen = it => S.seen.has(it.link);
 let seenSaveT;
 const markSeen = link => { if (!link || S.seen.has(link)) return; S.seen.set(link, Date.now()); clearTimeout(seenSaveT);
   seenSaveT = setTimeout(() => LS.setItem(SEEN_KEY(), JSON.stringify([...S.seen].slice(-4000))), 800); };
+// What we keep for a liked / saved post: enough to show it and open it later, even if it has left the feed.
+const keep = ([link, it]) => [link, { src: it.src, title: it.title, link: it.link, date: it.date, img: it.img, text: (it.text || "").slice(0, 220),
+  kind: it.kind, vid: it.vid, by: it.by, score: it.score, scoreLabel: it.scoreLabel, savedAt: it.savedAt || Date.now() }];
+// Ask the browser to treat this storage as permanent (installed apps are normally granted this).
+navigator.storage?.persist?.().catch(() => {});
 const persist = () => {
-  SS.setItem(APP + "_liked", JSON.stringify([...S.liked]));
-  SS.setItem(APP + "_saved", JSON.stringify([...S.saved]));
+  try {
+    LS.setItem(APP + "_liked", JSON.stringify([...S.liked].map(keep)));
+    LS.setItem(APP + "_saved", JSON.stringify([...S.saved].map(keep)));
+  } catch { toast("Phone storage is full — couldn't save"); }
   SS.setItem(APP + "_seen", JSON.stringify([...S.seenStories]));
 };
 
@@ -1289,14 +1296,14 @@ function renderList() {
   const v = $("#view");
   let body;
   if (!items.length) {
-    body = `<div class="empty">${icon(S.view === "saved" ? "save" : "heart")}<h2>${S.view === "saved" ? "Save stories for later" : "Nothing liked yet"}</h2><p>${S.view === "saved" ? "Tap the bookmark on any post. Saved links stay while this tab is open." : "Tap the heart or double-tap a post."}</p><button class="btn ghost" data-view="home">Back to feed</button></div>`;
+    body = `<div class="empty">${icon(S.view === "saved" ? "save" : "heart")}<h2>${S.view === "saved" ? "Save stories for later" : "Nothing liked yet"}</h2><p>${S.view === "saved" ? "Tap the bookmark on any post. Saved posts stay on this phone for as long as the app is installed." : "Tap the heart or double-tap a post."}</p><button class="btn ghost" data-view="home">Back to feed</button></div>`;
   } else if (S.savedLayout === "grid") {
     body = `<div class="grid">${items.map(it => `<a class="tile" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" style="${it.img ? "" : "background:" + cardGrad(it)}">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div class="tt"><span>${esc(it.title)}</span></div></a>`).join("")}</div>`;
   } else {
     body = `<div class="rows">${items.map(it => { const src = SRC[it.src] || { name: "", site: "" }; return `<div class="rowi" data-link="${esc(it.link)}"><div class="th" style="${it.img ? "" : "background:" + cardGrad(it)}">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</div><div class="tx"><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a><small>${esc(src.name)} · ${ago(it.date)} · ${esc(it.link)}</small></div><div class="ra"><button data-share aria-label="Share link">${icon("share")}</button><button data-remove aria-label="Remove">${icon("trash")}</button></div></div>`; }).join("")}</div>`;
   }
   v.innerHTML = `<div class="listhead"><h2>${title}</h2><small>${items.length} ${items.length === 1 ? "story" : "stories"}</small></div>
-    <p class="note">Kept for this browser tab only — closing the tab clears them.${items.length ? ` <button class="more" data-act="copyall" style="color:var(--blue);font-weight:600">Copy all links</button>` : ""}</p>
+    <p class="note">Stored on this device for as long as the app is installed.${items.length ? ` <button class="more" data-act="copyall" style="color:var(--blue);font-weight:600">Copy all links</button> ·` : ""} <button class="more" data-act="export" style="color:var(--blue);font-weight:600">Back up</button> · <button class="more" data-act="import" style="color:var(--blue);font-weight:600">Restore</button></p>
     ${items.length ? `<div class="seg"><button class="${S.savedLayout === "grid" ? "on" : ""}" data-layout="grid" aria-label="Grid">${icon("grid")}</button><button class="${S.savedLayout === "list" ? "on" : ""}" data-layout="list" aria-label="List">${icon("list")}</button></div>` : ""}
     ${body}`;
 }
@@ -1319,7 +1326,7 @@ function renderRight() {
 function toggleLike(link, force) {
   const it = S.items.get(link) || S.saved.get(link) || S.liked.get(link); if (!it) return;
   const on = force ?? !S.liked.has(link);
-  on ? S.liked.set(link, it) : S.liked.delete(link);
+  on ? S.liked.set(link, { ...it, savedAt: Date.now() }) : S.liked.delete(link);
   persist(); updateCounts();
   $$(`.post[data-link="${CSS.escape(link)}"]`).forEach(p => {
     p.querySelector(".acts").classList.toggle("liked", on);
@@ -1332,7 +1339,7 @@ function toggleLike(link, force) {
 function toggleSave(link) {
   const it = S.items.get(link) || S.saved.get(link); if (!it) return;
   const on = !S.saved.has(link);
-  on ? S.saved.set(link, it) : S.saved.delete(link);
+  on ? S.saved.set(link, { ...it, savedAt: Date.now() }) : S.saved.delete(link);
   persist(); updateCounts();
   $$(`.post[data-link="${CSS.escape(link)}"] .acts`).forEach(a => { a.classList.toggle("saved", on); a.querySelector("[data-save]").setAttribute("aria-pressed", on); });
   toast(on ? "Saved — find it under the bookmark" : "Removed from saved");
@@ -1521,6 +1528,28 @@ document.addEventListener("click", e => {
     if (innerWidth >= 1264) return $(".side-search input").focus();
     const sb = $("#searchbar"); sb.classList.toggle("on"); if (sb.classList.contains("on")) sb.querySelector("input").focus();
     return;
+  }
+  if (act === "export") {
+    const data = JSON.stringify({ app: APP, at: new Date().toISOString(), liked: [...S.liked].map(keep), saved: [...S.saved].map(keep) });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+    a.download = `${APP}-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return toast(`Backed up ${S.saved.size} saved and ${S.liked.size} liked posts`);
+  }
+  if (act === "import") {
+    const inp = Object.assign(document.createElement("input"), { type: "file", accept: "application/json,.json" });
+    inp.onchange = async () => {
+      try {
+        const d = JSON.parse(await inp.files[0].text());
+        const before = S.saved.size + S.liked.size;
+        for (const [k, v] of d.saved || []) if (SRC[v.src] && !S.saved.has(k)) S.saved.set(k, v);
+        for (const [k, v] of d.liked || []) if (SRC[v.src] && !S.liked.has(k)) S.liked.set(k, v);
+        persist(); updateCounts(); renderList();
+        toast(`Restored ${S.saved.size + S.liked.size - before} posts`);
+      } catch { toast("That file isn't a Pulse backup"); }
+    };
+    return inp.click();
   }
   if (act === "copyall") {
     const map = S.view === "saved" ? S.saved : S.liked;

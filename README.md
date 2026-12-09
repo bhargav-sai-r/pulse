@@ -75,5 +75,5 @@ The Worker only relays the feed hosts it lists.
 
 ## Notes
 
-- Likes and saves are kept for the browser session only: they clear when the tab closes. In the installed app, they clear when you close the app.
+- Likes and saves are stored on your phone and stay for as long as the app is installed. Use **Back up** in Saved or Liked to download them as a file, and **Restore** to load that file back, for example on a new phone or after reinstalling.
 - Some channels don't allow their videos to be played outside YouTube. For those, use **Watch on YouTube**.
