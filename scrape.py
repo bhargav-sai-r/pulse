@@ -34,10 +34,14 @@ def load_sources():
     return json.loads(m.group(1))
 
 
+CORS = {}   # url -> True if the feed sends Access-Control-Allow-Origin to any site
+
+
 def get(url, ua=None):
-    req = urllib.request.Request(url, headers={"User-Agent": ua or UA, "Accept": "*/*"})
+    req = urllib.request.Request(url, headers={"User-Agent": ua or UA, "Accept": "*/*", "Origin": "https://example.github.io"})
     with urllib.request.urlopen(req, timeout=25) as r:
         raw = r.read()
+        CORS[url] = r.headers.get("Access-Control-Allow-Origin", "") in ("*", "https://example.github.io")
     if raw[:2] == b"\x1f\x8b":
         raw = gzip.decompress(raw)
     elif r.headers.get("Content-Encoding") == "deflate":
@@ -301,6 +305,7 @@ def drop_brand_images(items):
 
 def enrich(items, prev_items):
     for i in items:
+        i.setdefault("img", "")
         m = re.search(r"Points:\s*(\d+)", i.get("text", ""))   # Hacker News: points / comments live in the description
         if m:
             i["score"], i["scoreLabel"] = int(m.group(1)), "points"
@@ -333,8 +338,10 @@ def enrich(items, prev_items):
                 i["img"], i["ogimg"] = img, True
     drop_brand_images(items)
     for i in items:
-        i["text"] = i.get("text", "")[:400]
-    have = sum(1 for i in items if i["img"])
+        i["text"] = i.get("text", "")[:220]
+        if i.get("vid"):
+            i.pop("img", None)
+    have = sum(1 for i in items if i.get("img") or i.get("vid"))
     print(f"images: {have}/{len(items)} ({have * 100 // max(1, len(items))}%), og:image looked up for {len(todo)}")
 
 
@@ -354,11 +361,22 @@ def main():
                 stale = bool(got)
             items += got
             status[sid] = {"count": len(got), "error": err, "via": via or ("previous snapshot" if stale else None)}
+            src = next(s for s in sources if s["id"] == sid)
+            if via == "direct" and CORS.get(src["url"]) and src.get("kind") != "yt":
+                status[sid]["cors"] = True
             tag = "OK " if via else ("OLD" if stale else "ERR")
             print(f"{tag} {len(got):>3}  {sid:<14} {via or ''}  {err or ''}")
     enrich(items, prev.get("items", []))
+    cutoff = (datetime.now(timezone.utc).timestamp() - 21 * 86400)
+
+    def recent(i):
+        try:
+            return datetime.fromisoformat(i["date"].replace("Z", "+00:00")).timestamp() >= cutoff
+        except Exception:
+            return True
+    items = [i for i in items if recent(i)]
     out = {"generated": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"), "status": status, "items": items}
-    (ROOT / "feed.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    (ROOT / "feed.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     fresh = sum(1 for s in status.values() if s["via"] and s["via"] != "previous snapshot")
     print(f"\n{len(items)} items, {fresh}/{len(sources)} sources fresh -> feed.json")
     if fresh == 0:

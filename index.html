@@ -712,6 +712,7 @@ const S = {
   saved: new Map(JSON.parse(SS.getItem(APP + "_saved") || "[]")),
   savedLayout: "grid",
   snapshotAt: null,
+  cors: new Set(),           // sources whose feeds a browser may fetch directly (from the robot's check)
 };
 // Posts you've already scrolled past (kept 7 days on this device), so every refresh leads with what's new to you.
 const SEEN_KEY = () => APP + "_seenposts";
@@ -867,12 +868,7 @@ const viaOwnProxy = async src => parseXml(src, await getText(PROXY + encodeURICo
 const breaker = { rss2json: 0, proxy: 0 };
 async function scrapeSource(src) {
   S.status[src.id] = { ...(S.status[src.id] || {}), state: "loading" };
-  const routes = src.type === "hf" ? [["direct", viaHF]] : [
-    ...(PROXY ? [["live", viaOwnProxy]] : []),
-    ...(src.kind === "yt" ? [] : [["direct", viaDirect]]),
-    ["rss2json", viaRss2json],
-    ["proxy", viaAllOrigins],
-  ];
+  const routes = src.type === "hf" ? [["direct", viaHF]] : PROXY ? [["live", viaOwnProxy]] : [["direct", viaDirect]];
   for (const [name, fn] of routes) {
     if ((breaker[name] ?? 0) >= 4) continue;
     try {
@@ -885,38 +881,56 @@ async function scrapeSource(src) {
   throw new Error("all routes failed");
 }
 
+function ingest(d) {
+  let n = 0;
+  for (const raw of d.items || []) {
+    const src = SRC[raw.src]; if (!src) continue;
+    const it = mk(src, raw); if (!it) continue;
+    const old = S.items.get(it.link);
+    if (!old) { it.snap = true; S.items.set(it.link, it); n++; }
+    else if (it.score > old.score) { old.score = it.score; old.scoreLabel = it.scoreLabel; old.comments = it.comments; }
+  }
+  const at = parseDate(d.generated); if (at > (S.snapshotAt || 0)) S.snapshotAt = at;
+  for (const [id, st] of Object.entries(d.status || {})) {
+    if (st.count && !S.status[id]) S.status[id] = { state: "ok", count: st.count, via: "snapshot" };
+    if (st.cors) S.cors.add(id);
+  }
+  return n;
+}
+// The copy saved on this device by the service worker: shows the feed instantly, even on a slow network.
+async function loadCached() {
+  if (!/^https?:/.test(location.protocol) || !("caches" in window)) return 0;
+  try { const r = await caches.match("feed.json", { ignoreSearch: true }); return r ? ingest(await r.json()) : 0; } catch { return 0; }
+}
+// The newest copy from the site (the robot updates it every 15 minutes). It's ~400 KB, so allow a slow network time.
 async function loadSnapshot() {
   if (!/^https?:/.test(location.protocol)) return 0;
-  try {
-    const d = await getText("feed.json?t=" + Date.now(), true);
-    let n = 0;
-    for (const raw of d.items || []) {
-      const src = SRC[raw.src]; if (!src) continue;
-      const it = mk(src, raw); if (it && !S.items.has(it.link)) { it.snap = true; S.items.set(it.link, it); n++; }
-    }
-    S.snapshotAt = parseDate(d.generated);
-    for (const [id, st] of Object.entries(d.status || {})) if (st.count && !S.status[id]) S.status[id] = { state: "ok", count: st.count, via: "snapshot" };
-    return n;
-  } catch { return 0; }
+  try { return ingest(await getText("feed.json?t=" + Date.now(), true, 60000)); } catch { return 0; }
 }
 
+let soonT = 0;   // redraw the stories row + side panel at most every 400ms while sources arrive
+const soon = () => { if (!soonT) soonT = setTimeout(() => { soonT = 0; renderStories(); renderRight(); }, 400); };
 async function refresh(manual = true) {
   if (S.loading) return;
   const before = new Set(S.items.keys());
   S.loading = true;
   setProgress(0); spinRefresh(true);
   const firstPaint = S.items.size === 0;
-  if (firstPaint) renderSkeleton();
+  if (firstPaint) { renderSkeleton(); if (await loadCached()) { reshuffle(); render(); before.clear(); for (const k of S.items.keys()) before.add(k); } }
+  setProgress(0.15);
   const snapN = await loadSnapshot();
-  if (snapN && firstPaint) { reshuffle(); render(); }
+  if (snapN && !S.order.length) { reshuffle(); render(); }
 
   let done = 0, painted = S.order.length > 0, newCount = 0;
   breaker.rss2json = breaker.proxy = 0;
-  const queue = shuffle([...SOURCES]);
+  // Without your own proxy, only the handful of feeds that allow direct browser requests are fetched live:
+  // trying all of them through free relays made phones slow. The robot's snapshot covers the rest.
+  const LIVE = PROXY ? SOURCES : SOURCES.filter(s => S.cors.has(s.id) || s.type === "hf");
+  const queue = shuffle([...LIVE]);
   const deadline = Date.now() + REFRESH_CAP;
   const worker = async () => {
     while (queue.length) {
-      if (Date.now() > deadline) { for (const src of queue.splice(0)) { done++; const had = [...S.items.values()].some(i => i.src === src.id); S.status[src.id] = { state: had ? "ok" : "err", count: had ? S.status[src.id]?.count || 0 : 0, via: had ? "snapshot" : "" }; } setProgress(done / SOURCES.length); break; }
+      if (Date.now() > deadline) { for (const src of queue.splice(0)) { done++; const had = [...S.items.values()].some(i => i.src === src.id); S.status[src.id] = { state: had ? "ok" : "err", count: had ? S.status[src.id]?.count || 0 : 0, via: had ? "snapshot" : "" }; } setProgress(0.2 + 0.8 * done / LIVE.length); break; }
       const src = queue.shift();
       try {
         const { items, via } = await scrapeSource(src);
@@ -931,10 +945,10 @@ async function refresh(manual = true) {
         const had = [...S.items.values()].some(i => i.src === src.id);
         S.status[src.id] = { state: had ? "ok" : "err", count: had ? S.status[src.id]?.count || 0 : 0, via: had ? "snapshot" : "" };
       }
-      done++; setProgress(done / SOURCES.length);
-      if (!painted && done >= 8) { painted = true; reshuffle(); render(); }
+      done++; setProgress(0.2 + 0.8 * done / LIVE.length);
+      if (!painted && done >= 4) { painted = true; reshuffle(); render(); }
       else if (painted && S.view === "home") { S.pending = newCount; showNewPill(); }
-      renderStories(); renderRight();
+      soon();
     }
   };
   await Promise.all(Array.from({ length: PROXY ? 8 : CONCURRENCY }, worker));
@@ -1098,11 +1112,11 @@ function helloHtml() {
   return `<div class="hello"><b>${g}${OWNER ? ", " + esc(OWNER) : ""} ✨</b><small>${S.items.size ? `New for you today: ${n("article")} articles · ${n("video")} videos · ${n("short")} Shorts${fresh}` : "Fetching your feed…"}</small></div>`;
 }
 function storySources() {
-  const have = new Set([...S.items.values()].map(i => i.src));
-  return SOURCES.filter(s => (S.topic === "all" || s.topic === S.topic) && have.has(s.id))
-    .sort((a, b) => (S.seenStories.has(a.id) - S.seenStories.has(b.id)) || latest(b.id) - latest(a.id));
+  const last = latestMap();
+  return SOURCES.filter(s => (S.topic === "all" || s.topic === S.topic) && last.has(s.id))
+    .sort((a, b) => (S.seenStories.has(a.id) - S.seenStories.has(b.id)) || last.get(b.id) - last.get(a.id));
 }
-const latest = id => { let m = 0; for (const i of S.items.values()) if (i.src === id && i.date > m) m = i.date; return m; };
+const latestMap = () => { const m = new Map(); for (const i of S.items.values()) if (i.date > (m.get(i.src) || 0)) m.set(i.src, i.date); return m; };
 function renderStories() {
   const el = $("#stories"); if (!el) return;
   const list = storySources();
